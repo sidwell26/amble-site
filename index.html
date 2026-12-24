@@ -84,11 +84,12 @@
         <span class="brand-name">Amble</span>
       </a>
       <div class="topnav-links">
-        <a href="#features">Features</a>
-        <a href="#story">Story</a>
+        <a class="nav-wide" href="#features">Features</a>
+        <a class="nav-wide" href="#story">Story</a>
+        <a href="walks/">Walks</a>
         <a href="pricing.html">Pricing</a>
-        <a href="plan.html">Plan a trip</a>
-        <a href="legal/">Legal</a>
+        <a class="nav-wide" href="plan.html">Plan a trip</a>
+        <a class="nav-wide" href="legal/">Legal</a>
       </div>
     </div>
   </nav>
@@ -104,41 +105,10 @@
           <a class="cta cta-secondary" href="https://play.google.com/store/apps/details?id=fit.amble.app&pcampaignid=web_share">Get it on Google Play</a>
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <!-- Sage hill artwork echoing the app icon -->
-        <svg viewBox="0 0 600 600" class="hero-svg">
-          <defs>
-            <linearGradient id="herosky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#7a9472"/>
-              <stop offset="100%" stop-color="#5a7256"/>
-            </linearGradient>
-            <radialGradient id="herosun" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0%" stop-color="#fff5d0"/>
-              <stop offset="60%" stop-color="#f5e6a8"/>
-              <stop offset="100%" stop-color="#f5e6a8" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <!-- Background -->
-          <rect width="600" height="600" rx="48" fill="url(#herosky)"/>
-          <!-- Soft sun glow -->
-          <circle cx="430" cy="220" r="180" fill="url(#herosun)"/>
-          <!-- Sun -->
-          <circle cx="430" cy="220" r="55" fill="#f5e6a8"/>
-          <!-- Far hill -->
-          <path d="M 0 420 Q 200 320, 380 380 Q 500 420, 600 380 L 600 600 L 0 600 Z" fill="#3f5b40" opacity="0.6"/>
-          <!-- Near hill -->
-          <path d="M 0 470 Q 150 380, 320 420 Q 480 460, 600 420 L 600 600 L 0 600 Z" fill="#2d4530" opacity="0.85"/>
-          <!-- Horizon line -->
-          <path d="M 60 410 Q 300 330, 540 410" fill="none" stroke="#f5f1e8" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
-          <!-- The walker -->
-          <circle cx="180" cy="450" r="6" fill="#f5f1e8"/>
-          <!-- Path trace dots -->
-          <circle cx="220" cy="442" r="3" fill="#f5f1e8" opacity="0.5"/>
-          <circle cx="260" cy="436" r="3" fill="#f5f1e8" opacity="0.4"/>
-          <circle cx="300" cy="430" r="3" fill="#f5f1e8" opacity="0.3"/>
-          <circle cx="340" cy="425" r="3" fill="#f5f1e8" opacity="0.2"/>
-        </svg>
-      </div>
+      <figure class="hero-map">
+        <img src="hero-loops-oxford.webp" width="560" height="560" alt="A map of central Oxford with three circular walks drawn on it, all starting from Carfax: a short loop to the south, a longer one west along the river, and the longest north through Summertown.">
+        <figcaption>Three walks Amble planned from Carfax, in the centre of Oxford: 30, 60 and 90 minutes. <a href="walks/oxford.html">See them</a>. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, OpenMapTiles.</figcaption>
+      </figure>
     </div>
   </header>
 
@@ -146,7 +116,7 @@
   <section class="strip">
     <div class="strip-inner">
       <p class="strip-quote">
-        Most walking apps show you a directory of trails. Amble does something different. <strong>Every time you open it, it builds you a new walk that fits the time you've got</strong>: 15 minutes, an hour, anywhere in between.
+        Most walking apps show you a directory of trails. Amble does something different. Every time you open it, it builds you a new walk that fits the time you've got: 15 minutes, an hour, anywhere in between.
       </p>
     </div>
   </section>
@@ -155,80 +125,45 @@
   <section class="features" id="features">
     <div class="features-inner">
       <div class="section-header">
-        <p class="eyebrow">What makes Amble different</p>
         <h2>Built for walkers, not racers.</h2>
       </div>
 
       <div class="feature-grid">
 
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="40" height="40">
-              <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-              <circle cx="16" cy="3" r="3" fill="currentColor"/>
-            </svg>
-          </div>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div>
           <h3>Fresh routes, never the same twice</h3>
           <p>No curated trail database. Amble builds your walk from where you stand, every time you tap Generate.</p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="40" height="40">
-              <circle cx="22" cy="10" r="3" fill="#f5e6a8"/>
-              <path d="M 4 22 Q 16 14, 28 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <h3>Lit-Path Mode after sunset</h3>
-          <p>Walking when it's getting dark? Amble highlights well-lit streets so you can plan with confidence.</p>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Checked before you go</h3>
+          <p>Routes steer round scrambles, firing ranges, tidal paths, flood warnings and steep ground where they can, and tell you about anything they couldn't avoid.</p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="40" height="40">
-              <rect x="8" y="3" width="16" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
-              <circle cx="16" cy="24" r="1.5" fill="currentColor"/>
-            </svg>
-          </div>
-          <h3>Pocket Mode</h3>
-          <p>Put the phone in your pocket. A gentle buzz at 50%, 75%, and the final 100m. Walking doesn't need a screen.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="40" height="40">
-              <path d="M 8 22 C 8 16, 12 12, 16 12 C 20 12, 24 16, 24 22 L 22 27 L 18 27 L 18 22 L 14 22 L 14 27 L 10 27 Z" fill="currentColor"/>
-              <circle cx="13" cy="9" r="2" fill="currentColor"/>
-              <circle cx="19" cy="9" r="2" fill="currentColor"/>
-              <circle cx="11" cy="14" r="1" fill="currentColor"/>
-              <circle cx="21" cy="14" r="1" fill="currentColor"/>
-            </svg>
-          </div>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.25 16.25h1.5L12 17z"/><path d="M16 14v.5"/><path d="M4.42 11.247A13.2 13.2 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.7 11.7 0 0 0-.493-3.309"/><path d="M8 14v.5"/><path d="M8.5 8.5c-.384 1.05-1.083 2.028-2.344 2.5-1.931.722-3.576-.297-3.656-1-.113-.994 1.177-6.53 4-7 1.923-.321 3.651.845 3.651 2.235A7.5 7.5 0 0 1 14 5.277c0-1.39 1.844-2.598 3.767-2.277 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/></svg></div>
           <h3>Bring the dog</h3>
-          <p>Dog Mode adjusts pace estimates by your dog's size and age. Multi-dog households welcome.</p>
+          <p>Dog Mode sets the pace for your dog's size and age and keeps back from cliff edges. Avoid stiles helps older dogs, buggies and stiff knees too.</p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="40" height="40">
-              <path d="M 6 16 L 16 6 L 16 11 L 26 11 L 26 21 L 16 21 L 16 26 Z" fill="currentColor"/>
-            </svg>
-          </div>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></div>
+          <h3>Lit paths after dark</h3>
+          <p>Walking as it gets dark? Amble favours well-lit streets after sunset, and tells you if a walk will finish after dark.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg></div>
+          <h3>Keeps working without signal</h3>
+          <p>The map for your walk is saved as you set off, so it keeps showing when the signal drops. Free, for every walk.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
           <h3>Head Back Now</h3>
-          <p>Mid-walk, weather turns, dog tired? One tap and Amble plots the quickest walkable path home.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="40" height="40">
-              <path d="M 6 6 L 6 22 L 26 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="11" cy="17" r="1.5" fill="currentColor"/>
-              <circle cx="17" cy="13" r="1.5" fill="currentColor"/>
-              <circle cx="23" cy="9" r="1.5" fill="currentColor"/>
-            </svg>
-          </div>
-          <h3>Walks that learn your taste</h3>
-          <p>Rate the routes you love. Amble subtly tunes the next ones: quiet residential, path-rich, near water, however you prefer.</p>
+          <p>Weather turns, dog tired? One tap plots the quickest walkable way back to where you started.</p>
         </article>
 
       </div>
@@ -240,21 +175,18 @@
     <div class="long-strip-inner">
 
       <div class="long-block">
-        <p class="eyebrow">No leaderboards</p>
         <h2>Walking as walking.</h2>
-        <p>Strava is for racing. AllTrails is for hiking destinations. Amble is for the walk you take from your front door, alone or with the dog or with whoever's around. No social feed. No "you're 3 minutes slower than last week" guilt. Just a quietly excellent way to find walks you'll enjoy.</p>
+        <p>Fitness apps are built for racing, and hiking apps for far-off destinations. Amble is for the walk you take from your front door, alone or with the dog or with whoever's around. No social feed. No "you're 3 minutes slower than last week" guilt. Just a quietly excellent way to find walks you'll enjoy.</p>
       </div>
 
       <div class="long-block">
-        <p class="eyebrow">Local-first</p>
         <h2>Your walks live on your phone.</h2>
-        <p>No tracking pixel. No analytics SDK. No advertising network. We don't measure how often you open the app or which features you use. Optional sign-in lets you back up to the cloud (when launched). Otherwise: it's all on your device, and it stays there.</p>
+        <p>No tracking pixel. No analytics SDK. No advertising network. We don't measure how often you open the app or which features you use. If you choose Amble Pro, your walks back up to your account, so a new phone gets them all back. Otherwise it's all on your device, and it stays there.</p>
       </div>
 
       <div class="long-block">
-        <p class="eyebrow">Built on OpenStreetMap</p>
         <h2>Powered by the people who map the world.</h2>
-        <p>Every footpath, kissing gate, towpath and tree-lined avenue Amble routes through was mapped by a volunteer. We're standing on the shoulders of OpenStreetMap, the open-data project that quietly underpins half of modern mapping. Routes are fresh because we re-query the live data, every walk.</p>
+        <p>Every footpath, kissing gate, towpath and tree-lined avenue Amble routes through was mapped by a volunteer. We're standing on the shoulders of OpenStreetMap, the open-data project that quietly underpins half of modern mapping. Routes are planned on that data, so a path a volunteer maps can turn up in your next walk.</p>
       </div>
 
     </div>
@@ -263,7 +195,6 @@
   <!-- ─── Story ──────────────────────────────────────────────────────── -->
   <section class="story" id="story">
     <div class="story-inner">
-      <p class="eyebrow">Why we built it</p>
       <h2>For the walks that don't have a destination.</h2>
       <p>I kept walking the same routes. Same loop, same junctions, same view. The walking apps I tried were either fitness trackers (which made me feel guilty) or hiking guides (which assumed I'd drive somewhere first). I wanted something that just <em>found me a new walk</em> from where I was, in the time I had. So I built it.</p>
       <p>Amble is a small, opinionated app for people who walk because walking is good. The loop planner runs entirely on your device. No server picks your route. Routes prefer paths over roads, parks over concrete, and they take you somewhere new each time.</p>
@@ -283,7 +214,7 @@
           Get it on Google Play
         </a>
       </div>
-      <p class="cta-fineprint">Free, no ads, no tracking. Email <a href="mailto:support@amble.fit">support@amble.fit</a> with any feedback.</p>
+      <p class="cta-fineprint">Questions or ideas? Email <a href="mailto:support@amble.fit">support@amble.fit</a>.</p>
     </div>
   </section>
 

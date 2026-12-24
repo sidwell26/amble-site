@@ -41,7 +41,7 @@
       background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10;
     }
     .topbar-brand { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--accent); text-decoration: none; }
-    .topbar-title { font-size: 14px; font-weight: 600; color: var(--text2); flex: 1; }
+    .topbar-title { font-size: 14px; font-weight: 600; color: var(--text2); flex: 1; margin: 0; }
     .topbar-auth { display: flex; align-items: center; gap: 8px; }
     .main { display: flex; flex: 1; overflow: hidden; }
     .sidebar {
@@ -49,7 +49,7 @@
       border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto;
     }
     .sidebar-section { padding: 16px; border-bottom: 1px solid var(--border); }
-    .section-title { font-size: 11px; font-weight: 700; color: var(--text3); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 12px; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--text3); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 12px; }
     #map { flex: 1; }
     /* Auth */
     #auth-panel {
@@ -60,7 +60,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
       padding: 32px; width: 360px; max-width: 90vw; display: flex; flex-direction: column; gap: 14px;
     }
-    .auth-logo { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--accent); text-align: center; }
+    .auth-logo { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--accent); text-align: center; margin: 0; }
     .auth-sub { font-size: 14px; color: var(--text2); text-align: center; line-height: 1.5; }
     .auth-err { font-size: 13px; color: var(--red); text-align: center; min-height: 18px; }
     /* Paywall card — shown instead of the planner for free-tier users */
@@ -125,7 +125,7 @@
     }
     .place-result:last-child { border-bottom: none; }
     .place-result:hover { background: var(--surface); color: var(--accent); }
-    .place-result-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .place-result-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
     .place-set {
       display: flex; align-items: center; gap: 8px; padding: 8px 12px;
       background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
@@ -135,17 +135,17 @@
     .dot-s { background: var(--accent); color: var(--on-accent); }
     .dot-f { background: var(--red); color: #fff; }
     .place-set-name { flex: 1; font-size: 13px; font-weight: 600; }
-    .place-set-change { font-size: 11px; color: var(--accent); cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; }
+    .place-set-change { font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; }
     /* Stat boxes */
     .stat-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .stat-box { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
     .stat-box label { margin-bottom: 4px; }
     .stat-box input { padding: 4px 8px; font-size: 20px; font-weight: 700; }
-    .stat-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .stat-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
     /* GPX import/export */
     .gpx-divider { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
     .gpx-divider-line { flex: 1; height: 1px; background: var(--border); }
-    .gpx-divider-text { font-size: 11px; color: var(--text3); font-weight: 600; white-space: nowrap; }
+    .gpx-divider-text { font-size: 12px; color: var(--text3); font-weight: 600; white-space: nowrap; }
     .btn-gpx-import {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       width: 100%; padding: 10px 16px; background: var(--surface2);
@@ -178,7 +178,7 @@
     .day-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
     .day-label { flex: 1; font-size: 13px; font-weight: 600; }
     .day-km { font-size: 13px; color: var(--text2); font-weight: 700; }
-    .day-stop { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .day-stop { font-size: 12px; color: var(--text3); margin-top: 2px; }
     /* Slider */
     .day-slider-row { padding: 2px 12px 8px; }
     .day-slider {
@@ -205,7 +205,7 @@
     .candidate-pill.active { background: var(--accent); border-color: var(--accent); }
     .candidate-pill .cpill-label { font-size: 13px; font-weight: 700; color: var(--text); }
     .candidate-pill.active .cpill-label { color: var(--on-accent); }
-    .candidate-pill .cpill-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+    .candidate-pill .cpill-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
     .candidate-pill.active .cpill-sub { color: var(--on-accent); opacity: 0.7; }
     /* Stops */
     .stop-row {
@@ -213,7 +213,7 @@
       background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px;
     }
     .stop-row-name { flex: 1; font-size: 13px; }
-    .stop-row-day { font-size: 11px; color: var(--text3); }
+    .stop-row-day { font-size: 12px; color: var(--text3); }
     /* Sleep picker */
     .sleep-night-header {
       display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
@@ -230,7 +230,7 @@
     .accom-emoji { line-height: 1; flex-shrink: 0; color: var(--purple); }
     .icon { vertical-align: -3px; flex-shrink: 0; }
     .accom-name { font-size: 13px; font-weight: 600; color: var(--text); }
-    .accom-dist { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .accom-dist { font-size: 12px; color: var(--text3); margin-top: 2px; }
     .accom-loading { font-size: 12px; color: var(--text3); padding: 8px 0; display: flex; align-items: center; gap: 6px; }
     /* Per-day route picker */
     .day-picker-header {
@@ -250,7 +250,7 @@
     .alt-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
     .alt-label { flex: 1; font-size: 14px; font-weight: 700; color: var(--text); }
     .alt-feel-badge {
-      font-size: 10px; font-weight: 700; color: var(--text2); background: var(--surface);
+      font-size: 12px; font-weight: 700; color: var(--text2); background: var(--surface);
       border-radius: 999px; padding: 2px 8px; letter-spacing: 0.5px; text-transform: uppercase;
     }
     .alt-stats { display: flex; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
@@ -258,9 +258,9 @@
     .alt-stat:last-child { border-right: none; }
     .alt-stat-val { font-size: 13px; font-weight: 700; color: var(--text); }
     .alt-stat-lbl { font-size: 9px; font-weight: 700; color: var(--text3); letter-spacing: 0.6px; text-transform: uppercase; }
-    .alt-surface { font-size: 11px; color: var(--text3); text-align: center; margin-bottom: 6px; }
+    .alt-surface { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 6px; }
     .hz-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 2px 0 6px; }
-    .hz-chip { font-size: 11px; font-weight: 700; color: #92400e; background: #f8e7cf; border-radius: 999px; padding: 2px 8px; display: inline-flex; align-items: center; gap: 4px; }
+    .hz-chip { font-size: 12px; font-weight: 700; color: #92400e; background: #f8e7cf; border-radius: 999px; padding: 2px 8px; display: inline-flex; align-items: center; gap: 4px; }
     .hz-notice { background: #f8e7cf; border: 1px solid #f0d9b5; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
     .hz-notice-title { font-size: 13px; font-weight: 700; color: #92400e; }
     .hz-notice-body { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.45; }
@@ -284,16 +284,16 @@
       background: var(--accent); pointer-events: none; border-radius: 1px;
     }
     .elev-stats { display: flex; justify-content: space-between; margin-top: 6px; }
-    .elev-stat { font-size: 11px; color: var(--text3); }
+    .elev-stat { font-size: 12px; color: var(--text3); }
     .elev-stat span { font-weight: 700; color: var(--text2); }
-    .elev-coord { font-size: 10px; color: var(--accent); text-align: center; margin-top: 4px; min-height: 14px; }
+    .elev-coord { font-size: 12px; color: var(--accent); text-align: center; margin-top: 4px; min-height: 14px; }
     /* POI filter chips */
     .poi-chip-row { display: flex; gap: 6px; margin-bottom: 8px; }
     .poi-chip {
       flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px;
       padding: 6px 6px; background: var(--surface2);
       border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
-      font-size: 11px; font-weight: 700; color: var(--text2);
+      font-size: 12px; font-weight: 700; color: var(--text2);
       transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
     .poi-chip.on { color: #fff; }
@@ -337,7 +337,7 @@
     .stats-cell { flex: 1; padding: 10px 8px; text-align: center; border-right: 1px solid var(--border); }
     .stats-cell:last-child { border-right: none; }
     .stats-val { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text); }
-    .stats-lbl { font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: 0.6px; text-transform: uppercase; margin-top: 2px; }
+    .stats-lbl { font-size: 12px; font-weight: 700; color: var(--text3); letter-spacing: 0.6px; text-transform: uppercase; margin-top: 2px; }
     /* Summary card */
     .summary-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
     /* Inputs on a raised card take the lighter surface, as in the app. */
@@ -364,7 +364,7 @@
     .map-pin {
       width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff;
       display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
     }
     /* Sync result */
     .sync-msg { font-size: 13px; text-align: center; padding: 8px 0; min-height: 20px; }
@@ -387,7 +387,7 @@
     border-top: 1px solid var(--border);
     font-size: 14px; line-height: 1.55; color: var(--text2);
   }
-  .plan-safety p { margin: 0 0 10px; }
+  .plan-safety p { margin: 0 0 10px; max-width: 72ch; }
   .plan-safety-links { font-size: 13px; color: var(--text3); }
   .plan-safety a { color: var(--accent); }
 </style>
@@ -400,22 +400,19 @@
 <!-- Auth overlay -->
 <div id="auth-panel">
   <div class="auth-card">
-    <div class="auth-logo">Amble</div>
+    <h1 class="auth-logo">Amble</h1>
     <p class="auth-sub">Sign in with the same account you use in the app. Your planned trip syncs straight to your phone.</p>
     <p id="auth-err" class="auth-err"></p>
     <button class="btn" id="btn-apple" onclick="signInWith('apple')"
-      style="display:flex;align-items:center;justify-content:center;gap:10px;background:#000;color:#fff;width:100%">
+      style="display:flex;align-items:center;justify-content:center;gap:10px;background:#000;color:#fff;width:100%;min-height:44px">
       <svg width="16" height="16" viewBox="0 0 814 1000" fill="white"><path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 442.9 37.1 262.3 71.5 159.4c20.8-60.7 73.1-100.9 130.9-100.9 56.7 0 93.2 37.9 166.1 37.9 68.7 0 111.9-37.9 170.5-37.9 57.9 0 109.8 34.6 132.9 87.7zm-45.8-187.4c-20.8 24.5-56.3 43.6-90.6 43.6-4.5 0-9-.6-13.5-1.3-1.3-4.5-1.9-9.7-1.9-14.8 0-44.2 29.3-90.5 61.6-116.2 19.5-15.5 54.7-27.3 84.1-27.9 1.3 5.2 1.9 10.3 1.9 15.5 0 46.1-27.9 90.5-41.6 101.1z"/></svg>
       Continue with Apple
     </button>
     <button class="btn btn-outline" id="btn-google" onclick="signInWith('google')"
-      style="display:flex;align-items:center;justify-content:center;gap:10px">
+      style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px">
       <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.58-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
       Continue with Google
     </button>
-    <p style="font-size:11px;color:var(--text3);text-align:center;line-height:1.6">
-      Use the same account you signed in with on the Amble app.
-    </p>
   </div>
 </div>
 
@@ -429,7 +426,7 @@
       <li>Plan routes up to 14 days long with per-day alternatives</li>
       <li>Accommodation &amp; wild-camp picker at each overnight stop</li>
       <li>Water, shop &amp; landmark overlays along your route</li>
-      <li>GPX import from Garmin, Komoot, AllTrails &amp; more</li>
+      <li>GPX import from any app or GPS device</li>
       <li>Sync to phone — ready to walk immediately</li>
       <li>Cloud backup of all your walks, routes &amp; trips</li>
       <li>Offline maps, unlimited history, elevation profiles &amp; more</li>
@@ -456,7 +453,7 @@
 <div class="app" id="app" style="display:none">
   <header class="topbar">
     <a href="/" class="topbar-brand">Amble</a>
-    <span class="topbar-title">Multi-day trip planner</span>
+    <h1 class="topbar-title">Multi-day trip planner</h1>
     <div class="topbar-auth">
       <span id="trial-chip" class="trial-chip" style="display:none"></span>
       <span id="user-display" style="font-size:12px;color:var(--text3)"></span>
@@ -557,8 +554,8 @@
         </button>
         <div class="gpx-import-name" id="gpx-import-name"></div>
         <input type="file" id="gpx-file-input" accept=".gpx,application/gpx+xml,text/xml,application/xml" onchange="onGpxFileSelected(event)">
-        <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:4px;line-height:1.5">
-          Garmin, AllTrails, Komoot, Strava — any GPX 1.0/1.1. Day cuts placed automatically, adjust with sliders.
+        <p style="font-size:12px;color:var(--text3);text-align:center;margin-top:4px;line-height:1.5">
+          Any GPX file from an app or GPS device. Day breaks are placed for you; adjust them with the sliders.
         </p>
       </div>
 
@@ -619,11 +616,11 @@
           <div class="day-picker-title">Add waypoints</div>
         </div>
         <div style="padding:12px 16px;border-bottom:1px solid var(--border)">
-          <p style="font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:10px">Select a day tab, then click the map to place must-pass waypoints for that day. BRouter routes between them.</p>
+          <p style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:10px">Select a day tab, then click the map to place must-pass waypoints for that day. BRouter routes between them.</p>
           <!-- Day tabs -->
           <div id="wp-day-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
           <!-- POI filters -->
-          <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px">Show on map</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text3);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px">Show on map</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="wp-poi-chips">
             <div class="poi-chip" id="wp-chip-landmark" onclick="toggleWpPoi('landmark')"><span data-icon="landmark" data-size="13"></span> Landmarks</div>
             <div class="poi-chip" id="wp-chip-water" onclick="toggleWpPoi('water')"><span data-icon="water" data-size="13"></span> Water</div>
@@ -632,7 +629,7 @@
           </div>
           <!-- Waypoint list for active day -->
           <div id="wp-day-waypoints" style="margin-bottom:10px;display:flex;flex-direction:column;gap:4px">
-            <p style="font-size:11px;color:var(--text3)">Click the map to add waypoints for Day 1</p>
+            <p style="font-size:12px;color:var(--text3)">Click the map to add waypoints for Day 1</p>
           </div>
           <button class="btn btn-accent" id="wp-build-btn" onclick="buildSkeletonFromWaypoints()" disabled style="opacity:0.4">
             Build skeleton from waypoints →
@@ -681,7 +678,7 @@
         </div>
         <button class="btn btn-accent" id="sync-btn" onclick="syncToPhone()"><span data-icon="cloudUpload"></span> Sync to Amble on my phone</button>
         <div class="sync-msg" id="sync-msg"></div>
-        <p style="font-size:11px;color:var(--text3);text-align:center;line-height:1.5;margin-top:6px">
+        <p style="font-size:12px;color:var(--text3);text-align:center;line-height:1.5;margin-top:6px">
           On your phone: open Amble → Multi-day → pull to refresh. The trip will be ready to walk straight away.
         </p>
         <div class="gpx-divider" style="margin:14px 0 2px">
@@ -693,8 +690,8 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Export as GPX
         </button>
-        <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:6px;line-height:1.5">
-          One track per day · day-end waypoints · ready for Garmin, Komoot, Strava or AllTrails.
+        <p style="font-size:12px;color:var(--text3);text-align:center;margin-top:6px;line-height:1.5">
+          One track per day, with the end of each day marked, ready for your GPS device or another app.
         </p>
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
           <button class="btn btn-outline btn-sm" onclick="newTrip()" style="width:100%">+ Plan another trip</button>
@@ -3880,7 +3877,7 @@ function showSleepConfirm(dayIdx, poiIdx) {
       <div style="font-family:-apple-system,sans-serif;padding:2px">
         <div style="text-align:center;margin-bottom:4px;color:var(--purple)">${icon(poi.icon || 'bed', 22)}</div>
         <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">${escapeHtml(poi.name)}</div>
-        <div style="font-size:11px;color:var(--text2);margin-bottom:8px">${escapeHtml(poi.kind || '')} · ${distStr}</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${escapeHtml(poi.kind || '')} · ${distStr}</div>
         <div style="display:flex;gap:6px">
           <button onclick="closeSleepConfirm()" style="flex:1;padding:6px 0;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:12px;cursor:pointer">✕ Cancel</button>
           <button onclick="confirmSleepPick(${dayIdx},${poiIdx})" style="flex:2;padding:6px 0;background:var(--accent);border:none;border-radius:6px;color:var(--on-accent);font-size:12px;font-weight:700;cursor:pointer">Sleep here</button>
@@ -3944,7 +3941,7 @@ function renderSleepNight(i, coord, parks) {
         ? `This night is near ${escapeHtml(nearest.name)} — natural stop.`
         : `Natural area nearby — good wild camping territory.`;
       greenEl.innerHTML = `<div style="background:var(--accent-dim);border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:8px">
-        <div style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px">${icon(d.icon, 12)} ${d.label.toUpperCase()}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--accent);letter-spacing:1px">${icon(d.icon, 12)} ${d.label.toUpperCase()}</div>
         <div style="font-size:12px;color:var(--text2);margin-top:2px">${msg}</div>
       </div>`;
     } else {
@@ -3959,7 +3956,7 @@ function renderSleepNight(i, coord, parks) {
     html += pois.map((p, j) => {
       const gd = p.greenTag ? (GREENERY_TAG_DISPLAY[p.greenTag] || null) : null;
       const badge = gd
-        ? `<span style="font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-dim);border:1px solid var(--border);border-radius:6px;padding:1px 5px;align-self:center">${icon(gd.icon, 11)} ${gd.label}</span>`
+        ? `<span style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-dim);border:1px solid var(--border);border-radius:6px;padding:1px 5px;align-self:center">${icon(gd.icon, 11)} ${gd.label}</span>`
         : '';
       return `<div class="accom-card${pick && pick.id === p.id ? ' picked' : ''}" onclick="pickSleepByIdx(${i}, ${j})">
         <div class="accom-emoji">${icon(p.icon || 'bed', 20)}</div>
@@ -3985,8 +3982,8 @@ function renderSleepNight(i, coord, parks) {
     Skip Night ${i + 1} — leave as free cut
   </button>
   <div style="background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.35);border-radius:6px;padding:8px 10px;margin-top:4px">
-    <div style="font-size:10px;font-weight:700;color:#b45309;letter-spacing:1px">${icon('warning', 11)} KNOW THE LAW</div>
-    <div style="font-size:11px;color:var(--text2);margin-top:3px;line-height:1.4">
+    <div style="font-size:12px;font-weight:700;color:#b45309;letter-spacing:1px">${icon('warning', 11)} KNOW THE LAW</div>
+    <div style="font-size:12px;color:var(--text2);margin-top:3px;line-height:1.4">
       Wild camping in England &amp; Wales requires landowner permission. Scotland's Outdoor Access Code permits it responsibly in most places. Dartmoor allows it by-law. Always verify before pitching — Amble shows possible stopping points only.
     </div>
   </div>`;
@@ -4355,7 +4352,7 @@ function renderDayPickerBody(alts, dayIdx) {
       const wpIcon = icon(w.isPoi ? 'mapPinned' : 'pin', 12);
       html += `<div style="display:flex;align-items:center;justify-content:space-between;
           padding:4px 6px;margin-bottom:3px;background:var(--surface2);
-          border-radius:6px;font-size:11px;color:var(--text)">
+          border-radius:6px;font-size:12px;color:var(--text)">
         <span>${wpIcon} ${escapeHtml(label)}</span>
         <button onclick="removeCustomWaypointByIdx(${i})"
           style="background:none;border:none;color:var(--text3);font-size:13px;
@@ -4956,7 +4953,7 @@ function showPoiMarkers(kind) {
   for (const poi of list) {
     const el = document.createElement('div');
     el.style.cssText = `width:22px;height:22px;border-radius:50%;background:${color};border:2px solid #fff;
-      display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;
       box-shadow:0 2px 6px rgba(0,0,0,0.4)`;
     el.innerHTML = icon(kind, 12, '#fff');
     el.title = poi.name;
@@ -4992,7 +4989,7 @@ function showPoiPopup(poi, anchorEl) {
   addBtn.textContent = '+ Add to route';
   addBtn.onclick = () => { hidePoiPopup(); addPoiAsVia(poi); };
   const dismissBtn = document.createElement('button');
-  dismissBtn.style.cssText = 'width:100%;margin-top:4px;padding:4px 8px;background:none;color:var(--text3,#888);border:none;font-size:11px;cursor:pointer';
+  dismissBtn.style.cssText = 'width:100%;margin-top:4px;padding:4px 8px;background:none;color:var(--text3,#888);border:none;font-size:12px;cursor:pointer';
   dismissBtn.textContent = 'Dismiss';
   dismissBtn.onclick = hidePoiPopup;
   popup.appendChild(nameDiv);
@@ -5767,11 +5764,11 @@ function renderWpDayList() {
   const el = document.getElementById('wp-day-waypoints');
   const wpts = wpDayWaypoints[wpActiveDayIdx] || [];
   if (wpts.length === 0) {
-    el.innerHTML = `<p style="font-size:11px;color:var(--text3)">Click the map to add waypoints for Day ${wpActiveDayIdx + 1}</p>`;
+    el.innerHTML = `<p style="font-size:12px;color:var(--text3)">Click the map to add waypoints for Day ${wpActiveDayIdx + 1}</p>`;
     return;
   }
   el.innerHTML = wpts.map((c, i) => `
-    <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--surface2);border-radius:6px;font-size:11px">
+    <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--surface2);border-radius:6px;font-size:12px">
       <span style="width:18px;height:18px;border-radius:50%;background:${DAY_COLORS[wpActiveDayIdx]};color:#fff;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
       <span style="flex:1;color:var(--text2)">${c.latitude.toFixed(4)}, ${c.longitude.toFixed(4)}</span>
       <button onclick="removeWpWaypoint(${wpActiveDayIdx},${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0;line-height:1">✕</button>
@@ -6040,11 +6037,11 @@ function removeCrWaypoint(idx) {
 function renderCrWaypointList() {
   const el = document.getElementById('cr-waypoints');
   if (crWaypoints.length === 0) {
-    el.innerHTML = '<p style="font-size:11px;color:var(--text3);text-align:center">No waypoints yet — click the map</p>';
+    el.innerHTML = '<p style="font-size:12px;color:var(--text3);text-align:center">No waypoints yet — click the map</p>';
     return;
   }
   el.innerHTML = crWaypoints.map((w, i) => `
-    <div style="display:flex;align-items:center;gap:6px;padding:4px 6px;background:var(--surface2);border-radius:6px;font-size:11px">
+    <div style="display:flex;align-items:center;gap:6px;padding:4px 6px;background:var(--surface2);border-radius:6px;font-size:12px">
       <span style="width:16px;height:16px;border-radius:50%;background:${i === 0 ? '#2d4530' : '#b45309'};color:#fff;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i === 0 ? 'S' : i}</span>
       <span style="flex:1;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${w.lat.toFixed(4)}, ${w.lon.toFixed(4)}</span>
       <button onclick="removeCrWaypoint(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:0;font-size:13px;line-height:1">✕</button>
