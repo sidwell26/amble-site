@@ -259,6 +259,11 @@
     .alt-stat-val { font-size: 13px; font-weight: 700; color: var(--text); }
     .alt-stat-lbl { font-size: 9px; font-weight: 700; color: var(--text3); letter-spacing: 0.6px; text-transform: uppercase; }
     .alt-surface { font-size: 11px; color: var(--text3); text-align: center; margin-bottom: 6px; }
+    .hz-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 2px 0 6px; }
+    .hz-chip { font-size: 11px; font-weight: 700; color: #92400e; background: #f8e7cf; border-radius: 999px; padding: 2px 8px; display: inline-flex; align-items: center; gap: 4px; }
+    .hz-notice { background: #f8e7cf; border: 1px solid #f0d9b5; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .hz-notice-title { font-size: 13px; font-weight: 700; color: #92400e; }
+    .hz-notice-body { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.45; }
     .sparkline-wrap { width: 100%; height: 32px; position: relative; overflow: hidden; }
     .sparkline-placeholder { width: 100%; height: 32px; background: var(--surface); border-radius: 4px; opacity: 0.5; }
     /* Elevation profile */
@@ -1265,9 +1270,11 @@ function parseBRouterPathDensity(messages) {
 
 // weightedPolylines: [{coords:[{lat,lon},...], weight}] — BRouter polylines= param.
 // weight < 1.0 = cost reduction (0.1 = 10× cheaper); weight > 1.0 = penalty.
-async function routeBRouterFull(waypoints, profile = 'hiking-mountain', weightedPolylines = [], alternativeIdx = 0) {
+// `nogos`: [{ latitude, longitude, radius }] circles BRouter must not enter.
+async function routeBRouterFull(waypoints, profile = 'hiking-mountain', weightedPolylines = [], alternativeIdx = 0, nogos = []) {
   const lonlats = waypoints.map(w => `${w.longitude},${w.latitude}`).join('|');
   const params = new URLSearchParams({ lonlats, profile, alternativeidx: String(alternativeIdx), format: 'geojson' });
+  if (nogos.length > 0) params.set('nogos', nogos.map(n => `${n.longitude.toFixed(6)},${n.latitude.toFixed(6)},${Math.round(n.radius)}`).join('|'));
   if (weightedPolylines.length > 0) {
     const polylinesParam = weightedPolylines
       .filter(p => p.coords.length >= 2 && isFinite(p.weight))
@@ -1311,6 +1318,375 @@ async function routeBRouterFull(waypoints, profile = 'hiking-mountain', weighted
 async function routeBRouter(waypoints) {
   const { coordinates } = await routeBRouterFull(waypoints);
   return coordinates;
+}
+
+// ── Path safety for day routes ────────────────────────────────────────────────
+// The app's checks for multi-day days (walkr/src/services/routeHazardAudit.ts
+// and the helpers it uses), ported: OSM hazard tags, military ranges, cliff
+// tops, live Environment Agency flood warnings, and steep ground from terrain
+// tiles. A day that crosses a scramble, a tidal path, a range or a flood
+// warning is asked for again with BRouter no-go spots, and the clearer route
+// is kept if it isn't much longer. Wording matches walkr/src/lib/hazardCopy.ts.
+const HAZARD_ORDER = ['scramble', 'danger_area', 'flood', 'rough', 'tidal', 'cliff', 'steep', 'faint'];
+const HAZARD_COPY = {
+  scramble:    { chip: 'Scramble', noun: 'scramble', title: 'This route uses a scramble', advice: 'Hands-on, exposed ground. Only go if you’re experienced, and not in wind, rain or cloud.' },
+  danger_area: { chip: 'Military range', noun: 'military range', title: 'This route crosses a military range', advice: 'Check the firing times before you go, and never pass red flags or lamps.' },
+  flood:       { chip: 'Flood warning', noun: 'flood warning area', title: 'A flood warning covers part of this route', advice: 'The Environment Agency expects flooding here. Never walk through flood water, and check gov.uk/check-flooding before you go.' },
+  rough:       { chip: 'Rough mountain path', noun: 'rough mountain path', title: 'Includes a rough mountain path', advice: 'Steep, rocky ground. Wear boots and allow extra time.' },
+  tidal:       { chip: 'Tidal path', noun: 'tidal path', title: 'Part of this route floods at high tide', advice: 'Check the tide times before you set out, and turn back in good time.' },
+  cliff:       { chip: 'Cliff edge', noun: 'path near a cliff edge', title: 'Part of this route runs close to a cliff edge', advice: 'Keep to the path, well back from the edge, and keep dogs on a lead.' },
+  steep:       { chip: 'Steep', noun: 'steep ground', title: 'This route has steep ground', advice: 'Take it slowly, especially coming down when it’s wet.' },
+  faint:       { chip: 'Faint path', noun: 'faint path', title: 'Part of the path may be hard to see', advice: 'Keep an eye on the map, especially in mist.' },
+};
+const HZ_AVOID_KINDS = ['scramble', 'danger_area', 'tidal', 'flood'];
+const HZ_ON_WAY_M = 4;
+const HZ_CELL = 0.0005;
+
+function hzLength(m) { return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.max(10, Math.round(m / 10) * 10)} m`; }
+function hzMoreSerious(a, b) { return a !== undefined && HAZARD_ORDER.indexOf(a) <= HAZARD_ORDER.indexOf(b) ? a : b; }
+function hzMetres(a, b) {
+  const dLat = (b.latitude - a.latitude) * 111320;
+  const dLon = (b.longitude - a.longitude) * 111320 * Math.cos(a.latitude * Math.PI / 180);
+  return Math.sqrt(dLat * dLat + dLon * dLon);
+}
+
+// OSM path tags → hazard kind (build.ts pathHazard).
+function hzPathKind(t) {
+  const sac = t.sac_scale || '';
+  if (/alpine_hiking$/.test(sac) || t.highway === 'via_ferrata' || (t.climbing && t.climbing !== 'no')) return 'scramble';
+  if (sac === 'demanding_mountain_hiking') return 'rough';
+  if (t.tidal === 'yes') return 'tidal';
+  if (['bad', 'horrible', 'no'].includes(t.trail_visibility)) return 'faint';
+  return null;
+}
+
+// Areas as boundary segments, banded by latitude; even-odd inside test.
+function hzArea(lines) {
+  const segs = [];
+  let minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
+  for (const line of lines) for (let i = 1; i < line.length; i++) {
+    const [x1, y1] = line[i - 1], [x2, y2] = line[i];
+    segs.push(x1, y1, x2, y2);
+    minLon = Math.min(minLon, x1, x2); maxLon = Math.max(maxLon, x1, x2);
+    minLat = Math.min(minLat, y1, y2); maxLat = Math.max(maxLat, y1, y2);
+  }
+  if (segs.length < 12) return null;
+  const n = Math.min(256, Math.ceil(segs.length / 32));
+  const h = (maxLat - minLat) / n || 1;
+  const bands = Array.from({ length: n }, () => []);
+  const band = lat => Math.max(0, Math.min(n - 1, Math.floor((lat - minLat) / h)));
+  for (let i = 0; i < segs.length; i += 4) {
+    for (let b = band(Math.min(segs[i + 1], segs[i + 3])); b <= band(Math.max(segs[i + 1], segs[i + 3])); b++) {
+      bands[b].push(segs[i], segs[i + 1], segs[i + 2], segs[i + 3]);
+    }
+  }
+  return { minLon, minLat, maxLon, maxLat, bands, band };
+}
+function hzInside(lon, lat, a) {
+  if (lon < a.minLon || lon > a.maxLon || lat < a.minLat || lat > a.maxLat) return false;
+  const s = a.bands[a.band(lat)];
+  let inside = false;
+  for (let i = 0; i < s.length; i += 4) {
+    const x1 = s[i], y1 = s[i + 1], x2 = s[i + 2], y2 = s[i + 3];
+    if ((y1 > lat) !== (y2 > lat) && lon < ((x2 - x1) * (lat - y1)) / (y2 - y1) + x1) inside = !inside;
+  }
+  return inside;
+}
+function hzRelationArea(rel) {
+  const lines = [];
+  for (const m of rel.members || []) {
+    if (m.type !== 'way' || m.role === 'label' || !Array.isArray(m.geometry)) continue;
+    if (m.geometry.some(g => !g)) return null;
+    lines.push(m.geometry.map(g => [g.lon, g.lat]));
+  }
+  const ends = new Map();
+  for (const l of lines) for (const p of [l[0], l[l.length - 1]]) { const k = p.join(','); ends.set(k, (ends.get(k) || 0) + 1); }
+  for (const v of ends.values()) if (v % 2) return null;
+  return hzArea(lines);
+}
+
+// Segments in ~55 m cells, for "is this point on one of them?".
+function hzSegIndex(cosLat) {
+  const segs = [], cells = new Map(), pad = HZ_ON_WAY_M / 111320;
+  return {
+    add(line, value) {
+      for (let i = 1; i < line.length; i++) {
+        const a = line[i - 1], b = line[i], idx = segs.length;
+        segs.push([a.longitude, a.latitude, b.longitude, b.latitude, value]);
+        for (let y = Math.floor((Math.min(a.latitude, b.latitude) - pad) / HZ_CELL); y <= Math.floor((Math.max(a.latitude, b.latitude) + pad) / HZ_CELL); y++) {
+          for (let x = Math.floor((Math.min(a.longitude, b.longitude) - pad / cosLat) / HZ_CELL); x <= Math.floor((Math.max(a.longitude, b.longitude) + pad / cosLat) / HZ_CELL); x++) {
+            const k = y * 1e6 + x;
+            (cells.get(k) || cells.set(k, []).get(k)).push(idx);
+          }
+        }
+      }
+    },
+    nearest(p, within) {
+      const bucket = cells.get(Math.floor(p.latitude / HZ_CELL) * 1e6 + Math.floor(p.longitude / HZ_CELL));
+      if (!bucket) return null;
+      let best = within, found = null;
+      for (const i of bucket) {
+        const [x1, y1, x2, y2, value] = segs[i];
+        const dx = (x2 - x1) * cosLat, dy = y2 - y1, px = (p.longitude - x1) * cosLat, py = p.latitude - y1;
+        const L = dx * dx + dy * dy;
+        let t = L > 0 ? (px * dx + py * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+        const d = Math.hypot(px - t * dx, py - t * dy) * 111320;
+        if (d <= best) { best = d; found = value; }
+      }
+      return found;
+    },
+    // For cliffs: distance and side of the nearest segment.
+    nearestSided(p) {
+      const bucket = cells.get(Math.floor(p.latitude / HZ_CELL) * 1e6 + Math.floor(p.longitude / HZ_CELL));
+      if (!bucket) return null;
+      let best = Infinity, left = false;
+      for (const i of bucket) {
+        const [x1, y1, x2, y2] = segs[i];
+        const dx = (x2 - x1) * cosLat, dy = y2 - y1, px = (p.longitude - x1) * cosLat, py = p.latitude - y1;
+        const L = dx * dx + dy * dy;
+        let t = L > 0 ? (px * dx + py * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+        const d = Math.hypot(px - t * dx, py - t * dy) * 111320;
+        if (d < best) { best = d; left = dx * py - dy * px > 0; }
+      }
+      return { d: best, left };
+    },
+  };
+}
+
+async function hzLoadContext(routes) {
+  const all = routes.flat();
+  if (all.length < 2) return null;
+  let s = Infinity, w = Infinity, n = -Infinity, e = -Infinity;
+  for (const c of all) { s = Math.min(s, c.latitude); n = Math.max(n, c.latitude); w = Math.min(w, c.longitude); e = Math.max(e, c.longitude); }
+  const pad = 0.01;
+  const bbox = `${(s - pad).toFixed(4)},${(w - pad).toFixed(4)},${(n + pad).toFixed(4)},${(e + pad).toFixed(4)}`;
+  const q = `[out:json][timeout:25];(
+    way["sac_scale"~"^(demanding_mountain_hiking|alpine_hiking|demanding_alpine_hiking|difficult_alpine_hiking)$"](${bbox});
+    way["trail_visibility"~"^(bad|horrible|no)$"](${bbox});
+    way["tidal"="yes"](${bbox});
+    way["climbing"]["climbing"!="no"](${bbox});
+    way["highway"="via_ferrata"](${bbox});
+    way["highway"]["bridge"]["bridge"!="no"](${bbox});
+    way["highway"]["tunnel"]["tunnel"!="no"](${bbox});
+    way["natural"="cliff"](${bbox});
+    way["military"="danger_area"](${bbox});
+  );out geom tags;
+  relation["military"="danger_area"](${bbox});out geom;`;
+  const centre = { latitude: (s + n) / 2, longitude: (w + e) / 2 };
+  const cosLat = Math.cos(centre.latitude * Math.PI / 180);
+  const radiusKm = Math.min(40, Math.ceil(Math.hypot((n - s) * 111.32, (e - w) * 111.32 * cosLat) / 2 + 2));
+  const [osm, floods] = await Promise.all([overpassQuery(q).catch(() => null), hzFloods(centre, radiusKm).catch(() => [])]);
+  if (!osm) return null;
+  const segs = hzSegIndex(cosLat), structures = hzSegIndex(cosLat), cliffs = hzSegIndex(cosLat);
+  const ranges = [];
+  for (const el of osm.elements) {
+    const t = el.tags || {};
+    if (el.type === 'relation') { if (t.military === 'danger_area') { const a = hzRelationArea(el); if (a) ranges.push(a); } continue; }
+    if (el.type !== 'way' || !Array.isArray(el.geometry)) continue;
+    const geom = el.geometry.map(g => ({ latitude: g.lat, longitude: g.lon }));
+    if (t.natural === 'cliff' && !t.highway) { cliffs.add(geom, true); continue; }
+    if (t.military === 'danger_area') {
+      const ring = el.geometry.map(g => [g.lon, g.lat]);
+      if (ring.length && ring[0].join() !== ring[ring.length - 1].join()) ring.push(ring[0]);
+      const a = hzArea([ring]); if (a) ranges.push(a);
+      if (!t.highway) continue;
+    }
+    const kind = hzPathKind(t);
+    if (kind) segs.add(geom, { kind, name: t.name || null });
+    if ((t.bridge && t.bridge !== 'no') || (t.tunnel && t.tunnel !== 'no')) structures.add(geom, true);
+  }
+  return { segs, structures, cliffs, ranges, floods };
+}
+
+// Live Environment Agency warnings (level 1–2) as areas, England only.
+async function hzFloods(centre, radiusKm) {
+  const url = `https://environment.data.gov.uk/flood-monitoring/id/floods?lat=${centre.latitude.toFixed(4)}&long=${centre.longitude.toFixed(4)}&dist=${radiusKm}&min-severity=2`;
+  const r = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, 8000);
+  if (!r.ok) return [];
+  const items = (await r.json()).items || [];
+  const out = [];
+  for (const it of items) {
+    if (it.severityLevel !== 1 && it.severityLevel !== 2) continue;
+    const poly = it.floodArea && it.floodArea.polygon;
+    if (!poly) continue;
+    try {
+      const g = await (await fetchWithTimeout(poly.replace(/^http:/, 'https:'), {}, 8000)).json();
+      const rings = [];
+      const walk = x => { if (!x) return; if (x.type === 'FeatureCollection') x.features.forEach(walk); else if (x.type === 'Feature') walk(x.geometry);
+        else if (x.type === 'Polygon') rings.push(...x.coordinates); else if (x.type === 'MultiPolygon') x.coordinates.forEach(p => rings.push(...p)); };
+      walk(g);
+      const a = hzArea(rings);
+      if (a) out.push({ area: a, label: it.description || 'a flood warning area' });
+    } catch { /* skip this area */ }
+  }
+  return out;
+}
+
+// Steep ground (walkr/src/services/terrainService.ts): AWS terrain tiles,
+// zoom 14, 25%+ over 50 m, bridges levelled, data seams ignored.
+const hzTiles = new Map();
+async function hzTile(x, y) {
+  const k = `${x}_${y}`;
+  if (hzTiles.has(k)) return hzTiles.get(k);
+  const p = (async () => {
+    const r = await fetchWithTimeout(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/${x}/${y}.png`, {}, 10000);
+    if (!r.ok) return null;
+    const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bmp, 0, 0);
+    const px = ctx.getImageData(0, 0, c.width, c.height).data;
+    const h = new Float32Array(c.width * c.height);
+    for (let i = 0, j = 0; i < h.length; i++, j += 4) h[i] = px[j] * 256 + px[j + 1] + px[j + 2] / 256 - 32768;
+    return h;
+  })().catch(() => null);
+  hzTiles.set(k, p);
+  const v = await p;
+  if (!v) hzTiles.delete(k);
+  return v;
+}
+function hzPixel(c) {
+  const n = 256 * 2 ** 14, s = Math.sin(c.latitude * Math.PI / 180);
+  return [(c.longitude + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
+}
+async function hzHeight(c) {
+  const [px, py] = hzPixel(c);
+  const t = await hzTile(Math.floor(px / 256), Math.floor(py / 256));
+  if (!t) return null;
+  const fx = Math.min(254.999, Math.max(0, (px % 256) - 0.5)), fy = Math.min(254.999, Math.max(0, (py % 256) - 0.5));
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, i = y0 * 256 + x0;
+  return t[i] * (1 - tx) * (1 - ty) + t[i + 1] * tx * (1 - ty) + t[i + 256] * (1 - tx) * ty + t[i + 257] * tx * ty;
+}
+async function hzSteep(coords, spans) {
+  // Samples every 10 m, with the coordinate index each follows.
+  const S = [{ at: coords[0], dist: 0, seg: 0 }];
+  let travelled = 0, next = 10;
+  for (let i = 1; i < coords.length; i++) {
+    const a = coords[i - 1], b = coords[i], len = hzMetres(a, b);
+    while (len > 0 && next <= travelled + len) {
+      const t = (next - travelled) / len;
+      S.push({ at: { latitude: a.latitude + (b.latitude - a.latitude) * t, longitude: a.longitude + (b.longitude - a.longitude) * t }, dist: next, seg: i - 1 });
+      next += 10;
+    }
+    travelled += len;
+  }
+  const H = [];
+  for (const smp of S) { const h = await hzHeight(smp.at); if (h === null) return undefined; H.push(h); }
+  for (const [first, last] of spans) {
+    const h0 = await hzHeight(coords[first]), h1 = await hzHeight(coords[last]);
+    if (h0 === null || h1 === null) continue;
+    const idx = S.map((x, i) => (x.seg >= first && x.seg < last ? i : -1)).filter(i => i >= 0);
+    if (!idx.length) continue;
+    const d0 = S[idx[0]].dist, d1 = S[idx[idx.length - 1]].dist;
+    for (const i of idx) H[i] = h0 + (h1 - h0) * (d1 > d0 ? (S[i].dist - d0) / (d1 - d0) : 0);
+  }
+  // Steps steeper than 80% between neighbouring samples are data seams.
+  const fixed = [H[0]];
+  const rise = H.map((h, k) => (k ? h - H[k - 1] : 0));
+  const bad = rise.map((r, k) => k > 0 && Math.abs(r) > 0.8 * (S[k].dist - S[k - 1].dist));
+  for (let k = 1; k < H.length; k++) {
+    let r = rise[k];
+    if (bad[k]) {
+      const near = [];
+      for (let j = k - 1; j >= Math.max(1, k - 3); j--) if (!bad[j]) { near.push(rise[j]); break; }
+      for (let j = k + 1; j <= Math.min(H.length - 1, k + 3); j++) if (!bad[j]) { near.push(rise[j]); break; }
+      r = near.length ? near.reduce((a, b) => a + b, 0) / near.length : 0;
+    }
+    fixed.push(fixed[k - 1] + r);
+  }
+  const steep = new Array(S.length).fill(0);
+  for (let j = 5; j < S.length; j++) {
+    const g = Math.abs(fixed[j] - fixed[j - 5]) / (S[j].dist - S[j - 5].dist);
+    if (g >= 0.25) for (let k = j - 5; k <= j; k++) steep[k] = Math.max(steep[k], g);
+  }
+  let metres = 0, maxG = 0, at = null;
+  for (let i = 0; i < S.length;) {
+    if (!steep[i]) { i++; continue; }
+    const st = i; let m = 0;
+    while (i < S.length && steep[i]) m = Math.max(m, steep[i++]);
+    metres += S[i - 1].dist - S[st].dist;
+    if (m > maxG) { maxG = m; at = S[st].at; }
+  }
+  return at && metres >= 50 ? { kind: 'steep', metres: Math.round(metres), name: null, at, gradePercent: Math.min(100, Math.round(maxG * 100)) } : null;
+}
+
+async function hzAudit(coords, ctx) {
+  const byKind = new Map(), spans = [], avoidSpots = [];
+  let sinceSpot = Infinity, open = -1;
+  for (let i = 1; i < coords.length; i++) {
+    const a = coords[i - 1], b = coords[i], d = hzMetres(a, b);
+    if (!d) continue;
+    const mid = { latitude: (a.latitude + b.latitude) / 2, longitude: (a.longitude + b.longitude) / 2 };
+    let kind, name = null;
+    const onWay = ctx.segs.nearest(mid, HZ_ON_WAY_M);
+    if (onWay) { kind = onWay.kind; name = onWay.name; }
+    if (ctx.ranges.some(r => hzInside(mid.longitude, mid.latitude, r))) kind = hzMoreSerious(kind, 'danger_area');
+    const flood = ctx.floods.find(f => hzInside(mid.longitude, mid.latitude, f.area));
+    if (flood && hzMoreSerious(kind, 'flood') === 'flood') { kind = 'flood'; name = flood.label; }
+    const n = Math.max(1, Math.ceil(d / 20));
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n;
+      const c = ctx.cliffs.nearestSided({ latitude: a.latitude + (b.latitude - a.latitude) * t, longitude: a.longitude + (b.longitude - a.longitude) * t });
+      if (c && (c.d <= 3 || (c.d <= 15 && c.left))) { kind = hzMoreSerious(kind, 'cliff'); break; }
+    }
+    if (kind) {
+      const h = byKind.get(kind);
+      if (h) { h.metres += d; if (!h.name && name) h.name = name; } else byKind.set(kind, { kind, metres: d, name, at: a });
+      if (HZ_AVOID_KINDS.includes(kind)) {
+        sinceSpot += d;
+        if (sinceSpot >= 150 && avoidSpots.length < 25) { avoidSpots.push(mid); sinceSpot = 0; }
+      }
+    } else sinceSpot = Infinity;
+    if (ctx.structures.nearest(mid, HZ_ON_WAY_M)) { if (open < 0) open = i - 1; }
+    else if (open >= 0) { spans.push([open, i - 1]); open = -1; }
+  }
+  if (open >= 0) spans.push([open, coords.length - 1]);
+  const steep = await hzSteep(coords, spans).catch(() => undefined);
+  if (steep) byKind.set('steep', steep);
+  const hazards = HAZARD_ORDER.filter(k => byKind.has(k)).map(k => ({ ...byKind.get(k), metres: Math.round(byKind.get(k).metres) }));
+  return { hazards, avoidSpots };
+}
+const hzAvoidable = audit => audit.hazards.filter(h => HZ_AVOID_KINDS.includes(h.kind)).reduce((s, h) => s + h.metres, 0);
+
+// Checks every alternative of a day; re-routes round the worst where it can.
+async function checkDaySafetyWeb(results, polylines) {
+  const alts = Object.values(results).filter(a => a && a.coordinates && a.coordinates.length >= 2);
+  if (!alts.length) return;
+  const ctx = await hzLoadContext(alts.map(a => a.coordinates)).catch(() => null);
+  if (!ctx) return;
+  await Promise.all(alts.map(async alt => {
+    let audit = await hzAudit(alt.coordinates, ctx);
+    if (audit.avoidSpots.length && alt.waypoints) {
+      const nogos = audit.avoidSpots.map(p => ({ ...p, radius: 42 }));
+      const r = await routeBRouterFull(alt.waypoints, 'hiking-mountain', polylines, 0, nogos).catch(() => null);
+      if (r && r.coordinates.length >= 2 && totalDist(r.coordinates) <= alt.distanceMetres * 1.35) {
+        const again = await hzAudit(r.coordinates, ctx);
+        if (hzAvoidable(again) < hzAvoidable(audit)) {
+          console.log(`[safety] re-routed: ${hzAvoidable(audit)} → ${hzAvoidable(again)} m of hazards`);
+          alt.coordinates = r.coordinates;
+          alt.distanceMetres = totalDist(r.coordinates);
+          alt.pathPct = r.pathPct;
+          if (r.pathPct != null) alt.surface = surfaceLabel(r.pathPct);
+          audit = again;
+        }
+      }
+    }
+    alt.hazards = audit.hazards;
+  }));
+}
+
+// A chip row and the most serious hazard explained, for an alt card.
+function hazardChipsHtml(hazards) {
+  if (!hazards || !hazards.length) return '';
+  return `<div class="hz-chips">${hazards.map(h => `<span class="hz-chip">${icon(h.kind === 'steep' ? 'mountain' : h.kind === 'flood' ? 'water' : h.kind === 'tidal' ? 'waves' : 'warning', 11)} ${HAZARD_COPY[h.kind].chip}</span>`).join('')}</div>`;
+}
+function hazardNoticeHtml(hazards) {
+  if (!hazards || !hazards.length) return '';
+  const [first, ...rest] = hazards;
+  const grade = first.gradePercent ? `, up to ${first.gradePercent}%` : '';
+  const also = rest.length ? ` Also: ${rest.map(h => `${hzLength(h.metres)} of ${HAZARD_COPY[h.kind].noun}`).join(', ')}.` : '';
+  return `<div class="hz-notice"><div class="hz-notice-title">${HAZARD_COPY[first.kind].title}</div>
+    <div class="hz-notice-body">About ${hzLength(first.metres)}${grade}${first.name ? ` (${escapeHtml(first.name)})` : ''}. ${HAZARD_COPY[first.kind].advice}${also}</div></div>`;
 }
 
 // Route a loop via an intermediate midpoint so BRouter doesn't return trivial zero-route
@@ -2376,11 +2752,13 @@ function renderSummary() {
       const km = d.route ? (d.route.distanceMetres/1000).toFixed(1) : '?';
       const color = DAY_COLORS[i % DAY_COLORS.length];
       const sleep = d.accommodation ? `${icon('bed', 12)} ${escapeHtml(d.accommodation.name)}` : '';
+      const hz = (d.route?.hazards || []).map(h => HAZARD_COPY[h.kind]?.chip).filter(Boolean).join(' · ');
       return `<div class="day-row" style="margin-bottom:4px">
         <div class="day-dot" style="background:${color}"></div>
         <div style="flex:1">
           <div class="day-label">Day ${i+1}</div>
           ${sleep ? `<div class="day-stop">${sleep}</div>` : ''}
+          ${hz ? `<div class="day-stop" style="color:#92400e">${icon('warning', 11)} ${hz}</div>` : ''}
         </div>
         <div class="day-km">${km} km</div>
       </div>`;
@@ -3872,8 +4250,10 @@ function renderDayPickerBody(alts, dayIdx) {
         </div>`}
       </div>
       ${surface ? `<div class="alt-surface">${surface}</div>` : ''}
+      ${hazardChipsHtml(alt.hazards)}
     </div>`;
   }
+  html += `<div id="hz-notice-slot">${hazardNoticeHtml(alts[pickedFlavour]?.hazards)}</div>`;
 
   // Elevation profile (collapsed by default, expands on toggle)
   html += `<button class="elev-toggle" onclick="toggleElevProfile()">
@@ -4115,7 +4495,9 @@ async function generateDayAlts(start, end, dayIdx, skeletonSegment) {
   };
 
   // Build a result object from a BRouter response.
-  const makeAlt = (coords, pathPct) => ({
+  // `waypoints`: what BRouter was asked for, so a safety re-route can reuse them.
+  const makeAlt = (coords, pathPct, waypoints) => ({
+    waypoints,
     coordinates: coords,
     distanceMetres: totalDist(coords),
     pathPct,
@@ -4181,14 +4563,14 @@ async function generateDayAlts(start, end, dayIdx, skeletonSegment) {
   // is the through-waypoints length in custom mode (see spikeBaseline).
   const maxSaneM = Math.max(Math.max(directLen, spikeBaseline) * 3, 3000);
   if (rDirect?.coordinates?.length >= 2 && !isSpike(rDirect.coordinates) && totalDist(rDirect.coordinates) <= maxSaneM) {
-    results.direct = makeAlt(rDirect.coordinates, rDirect.pathPct);
+    results.direct = makeAlt(rDirect.coordinates, rDirect.pathPct, aw);
   } else if (skeletonSegment?.length >= 2) {
     results.direct = makeAlt(skeletonSegment, null);
   }
 
   // ── Paths ─────────────────────────────────────────────────────────────────
   if (rPaths?.coordinates?.length >= 2 && !isSpike(rPaths.coordinates) && !isDup(rPaths.coordinates)) {
-    results.paths = makeAlt(rPaths.coordinates, rPaths.pathPct);
+    results.paths = makeAlt(rPaths.coordinates, rPaths.pathPct, pathsWaypoints);
   } else {
     // Fallback: opposite side with gentler nudge — first nudge may have landed
     // on a hill / private land that caused a big loop.
@@ -4198,21 +4580,21 @@ async function generateDayAlts(start, end, dayIdx, skeletonSegment) {
       const wpts2 = [...aw.slice(0, qIdx2), nudge2, ...aw.slice(qIdx2)];
       const rNudge = await routeBRouterFull(wpts2, 'hiking-mountain', dayAllPolylines, 0).catch(() => null);
       if (rNudge?.coordinates?.length >= 2 && !isSpike(rNudge.coordinates) && !isDup(rNudge.coordinates)) {
-        results.paths = makeAlt(rNudge.coordinates, rNudge.pathPct);
+        results.paths = makeAlt(rNudge.coordinates, rNudge.pathPct, wpts2);
       }
     } catch (e) { console.warn('[dayAlts] paths fallback failed', e.message); }
   }
 
   // ── Scenic ────────────────────────────────────────────────────────────────
   if (rScenic?.coordinates?.length >= 2 && !isSpike(rScenic.coordinates) && !isDup(rScenic.coordinates)) {
-    results.scenic = makeAlt(rScenic.coordinates, rScenic.pathPct);
+    results.scenic = makeAlt(rScenic.coordinates, rScenic.pathPct, scenicAW);
   } else if (directLen > 500) {
     // Fallback: other perpendicular side
     const otherVia = perpendicularMidpoint(start, end, DETOUR_FRACTION_SCENIC, -1);
     const awOther = [...aw.slice(0, midIdx), otherVia, ...aw.slice(midIdx)];
     const rOther = await routeBRouterFull(awOther, 'hiking-mountain', dayAllPolylines).catch(() => null);
     if (rOther?.coordinates?.length >= 2 && !isSpike(rOther.coordinates) && !isDup(rOther.coordinates)) {
-      results.scenic = makeAlt(rOther.coordinates, rOther.pathPct);
+      results.scenic = makeAlt(rOther.coordinates, rOther.pathPct, awOther);
     }
   }
 
@@ -4221,6 +4603,9 @@ async function generateDayAlts(start, end, dayIdx, skeletonSegment) {
     const seg = skeletonSegment || (() => { const b = getB(); return trip.skeleton.coordinates.slice(b[dayIdx], b[dayIdx + 1] + 1); })();
     results.direct = makeAlt(seg, null);
   }
+
+  // Path safety: hazards on each alt, re-routed round the worst where possible.
+  await checkDaySafetyWeb(results, dayAllPolylines).catch(e => console.warn('[safety] check failed', e));
 
   // Elevation: fire-and-forget, updates cards when ready
   for (const [flavour, alt] of Object.entries(results)) {
@@ -4368,6 +4753,8 @@ function clearDayPickerMapLayers() {
 function selectAlt(flavour) {
   if (!currentDayAlts || !currentDayAlts[flavour]) return;
   pickedFlavour = flavour;
+  const slot = document.getElementById('hz-notice-slot');
+  if (slot) slot.innerHTML = hazardNoticeHtml(currentDayAlts[flavour].hazards);
   // Update alt card styles
   for (const f of ALL_FLAVOURS) {
     const card = document.getElementById(`altcard-${f}`);
@@ -4800,6 +5187,8 @@ function buildRouteObj(dayIdx, alt) {
     rating: null,
     pathDensity: alt.pathPct || 0.5,
     ascentMetres: alt.ascentM || undefined,
+    // Synced to the phone, which shows the same warnings.
+    hazards: alt.hazards || undefined,
   };
 }
 
