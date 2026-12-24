@@ -72,10 +72,12 @@
       <li><strong>Faint paths</strong>, where mappers say the path is hard to see on the ground: avoided where there's another way, and flagged.</li>
       <li><strong>Tidal paths</strong> that flood at high tide: avoided, and flagged with a reminder to check the tide times. Amble doesn't know the tide times.</li>
       <li><strong>Military firing ranges</strong> (danger areas): avoided, and flagged. Amble doesn't know the firing times. Never pass red flags or lamps.</li>
-      <li><strong>Flood warnings</strong> (England): when you plan, Amble checks the Environment Agency's live flood warnings, avoids the areas they cover, and names them if a route still goes through one. Flood alerts ("flooding is possible") aren't used yet, and Wales and Scotland aren't covered yet.</li>
+      <li><strong>Flood warnings</strong> (England): when you plan, Amble checks the Environment Agency's live flood warnings, avoids the areas they cover, and names them if a route still goes through one. Flood alerts ("flooding is possible") cover whole floodplains, so they aren't avoided, but a route through one says so. Wales and Scotland aren't covered yet: their flood services need a key or have no public feed.</li>
       <li><strong>Cliff edges</strong>: a route that passes within about 15 m of a mapped cliff top says so. In Dog Mode, Amble keeps routes back from the edge where it can.</li>
-      <li><strong>Steep ground</strong>: once a route is planned, Amble checks it against terrain data and warns about stretches of 25% or steeper. The terrain data is detailed in England (Environment Agency LIDAR) and coarser elsewhere. Steep ground is flagged, not avoided.</li>
+      <li><strong>Steep ground</strong>: Amble plans round steep stretches where there's a reasonable way round, and warns about any stretch of 25% or steeper left on the route. Set Terrain to Flat in More options to shy away from it harder, or to Hilly to stop avoiding it. The terrain data is detailed in England (Environment Agency LIDAR) and coarser elsewhere.</li>
+      <li><strong>Stiles</strong>: route cards show how many stiles a walk crosses. Turn on <strong>Avoid stiles</strong> in More options and routes go round them where there's a way.</li>
       <li><strong>Finishing after dark</strong>: if a walk will end after sunset, the route says so.</li>
+      <li><strong>Multi-day trips</strong>: each day's route gets the same checks. Where a day crosses a scramble, tidal path, firing range or flood warning, Amble looks for a way round that isn't much longer, and warns about whatever is left.</li>
     </ul>
     <p>If you want scrambles or tidal paths on purpose, turn on <strong>Scrambles and tidal paths</strong> in More options. It switches itself off every time Amble starts, firing ranges and faint paths stay avoided, and the warnings still show.</p>
     <p>What Amble can't know: closures, conditions on the day, livestock, how a path is after rain, or anything that isn't in the map data.</p>
@@ -86,6 +88,7 @@
       <li><strong>Check the weather.</strong> Amble shows a glance, but check a proper forecast if conditions look uncertain.</li>
       <li><strong>Tell someone where you're going</strong> for longer walks, especially if you're walking alone or somewhere unfamiliar.</li>
       <li><strong>Charge your phone.</strong> Amble's GPS tracking will drain battery faster than normal. A 90-minute walk with screen-on tracking can use 20-30%.</li>
+      <li><strong>Start the walk while you have signal.</strong> Amble saves the map around your route when the walk starts, so it keeps showing if the signal drops. It's free, and deleted when the walk ends.</li>
     </ul>
 
     <h2>Things to do while walking</h2>
@@ -111,12 +114,13 @@
       <li>Whether livestock might be present (Amble can route across rural bridleways and footpaths through farmland)</li>
       <li>Whether the surface is appropriate for your dog's paws (gravel, hot pavement, salt grit)</li>
     </ul>
-    <p>Dog Mode does keep routes back from cliff edges where it can (see <a href="#what-amble-checks">What Amble checks</a>). Keep your dog on a lead near any edge. You know your dog. Amble doesn't.</p>
+    <p>Dog Mode does keep routes back from cliff edges where it can (see <a href="#what-amble-checks">What Amble checks</a>). Keep your dog on a lead near any edge.</p>
+    <p>From 1 March to 31 July, dogs must be on a lead of 2 m or less on open access land, to protect ground-nesting birds. In those months, if your route crosses open access land in England, Dog Mode tells you. Keep a lead on near livestock at any time of year. You know your dog. Amble doesn't.</p>
 
     <h2>Children, accessibility, mobility aids</h2>
     <ul>
       <li>Amble's routes can include steps, narrow paths, kissing gates, stiles, and other features that aren't friendly to buggies, wheelchairs, or people with limited mobility.</li>
-      <li>We're working on accessibility filters. Until then, <strong>scan the route preview carefully</strong> before walking with anyone whose mobility you need to plan for.</li>
+      <li>Turn on <strong>Avoid stiles</strong> in More options to steer round stiles where there's another way. Steps, narrow paths and kissing gates aren't avoided yet, so <strong>scan the route preview carefully</strong> before walking with anyone whose mobility you need to plan for.</li>
     </ul>
 
     <h2>Emergencies</h2>
