@@ -1327,7 +1327,7 @@ async function routeBRouter(waypoints) {
 // tiles. A day that crosses a scramble, a tidal path, a range or a flood
 // warning is asked for again with BRouter no-go spots, and the clearer route
 // is kept if it isn't much longer. Wording matches walkr/src/lib/hazardCopy.ts.
-const HAZARD_ORDER = ['scramble', 'danger_area', 'flood', 'rough', 'tidal', 'cliff', 'steep', 'faint'];
+const HAZARD_ORDER = ['scramble', 'danger_area', 'flood', 'rough', 'tidal', 'cliff', 'steep', 'faint', 'flood_alert'];
 const HAZARD_COPY = {
   scramble:    { chip: 'Scramble', noun: 'scramble', title: 'This route uses a scramble', advice: 'Hands-on, exposed ground. Only go if you’re experienced, and not in wind, rain or cloud.' },
   danger_area: { chip: 'Military range', noun: 'military range', title: 'This route crosses a military range', advice: 'Check the firing times before you go, and never pass red flags or lamps.' },
@@ -1337,6 +1337,7 @@ const HAZARD_COPY = {
   cliff:       { chip: 'Cliff edge', noun: 'path near a cliff edge', title: 'Part of this route runs close to a cliff edge', advice: 'Keep to the path, well back from the edge, and keep dogs on a lead.' },
   steep:       { chip: 'Steep', noun: 'steep ground', title: 'This route has steep ground', advice: 'Take it slowly, especially coming down when it’s wet.' },
   faint:       { chip: 'Faint path', noun: 'faint path', title: 'Part of the path may be hard to see', advice: 'Keep an eye on the map, especially in mist.' },
+  flood_alert: { chip: 'Flood alert', noun: 'flood alert area', title: 'A flood alert is in force here', advice: 'Flooding is possible. Riverside paths may be wet or closed, so check gov.uk/check-flooding before you go.' },
 };
 const HZ_AVOID_KINDS = ['scramble', 'danger_area', 'tidal', 'flood'];
 const HZ_ON_WAY_M = 4;
@@ -1475,7 +1476,8 @@ async function hzLoadContext(routes) {
   const centre = { latitude: (s + n) / 2, longitude: (w + e) / 2 };
   const cosLat = Math.cos(centre.latitude * Math.PI / 180);
   const radiusKm = Math.min(40, Math.ceil(Math.hypot((n - s) * 111.32, (e - w) * 111.32 * cosLat) / 2 + 2));
-  const [osm, floods] = await Promise.all([overpassQuery(q).catch(() => null), hzFloods(centre, radiusKm).catch(() => [])]);
+  const [osm, allFloods] = await Promise.all([overpassQuery(q).catch(() => null), hzFloods(centre, radiusKm).catch(() => [])]);
+  const floods = allFloods.filter(f => f.level <= 2), floodAlerts = allFloods.filter(f => f.level === 3);
   if (!osm) return null;
   const segs = hzSegIndex(cosLat), structures = hzSegIndex(cosLat), cliffs = hzSegIndex(cosLat);
   const ranges = [];
@@ -1495,18 +1497,19 @@ async function hzLoadContext(routes) {
     if (kind) segs.add(geom, { kind, name: t.name || null });
     if ((t.bridge && t.bridge !== 'no') || (t.tunnel && t.tunnel !== 'no')) structures.add(geom, true);
   }
-  return { segs, structures, cliffs, ranges, floods };
+  return { segs, structures, cliffs, ranges, floods, floodAlerts };
 }
 
-// Live Environment Agency warnings (level 1–2) as areas, England only.
+// Live Environment Agency warnings (level 1–2, avoided) and alerts (level 3,
+// flagged) as areas, England only.
 async function hzFloods(centre, radiusKm) {
-  const url = `https://environment.data.gov.uk/flood-monitoring/id/floods?lat=${centre.latitude.toFixed(4)}&long=${centre.longitude.toFixed(4)}&dist=${radiusKm}&min-severity=2`;
+  const url = `https://environment.data.gov.uk/flood-monitoring/id/floods?lat=${centre.latitude.toFixed(4)}&long=${centre.longitude.toFixed(4)}&dist=${radiusKm}&min-severity=3`;
   const r = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, 8000);
   if (!r.ok) return [];
   const items = (await r.json()).items || [];
   const out = [];
   for (const it of items) {
-    if (it.severityLevel !== 1 && it.severityLevel !== 2) continue;
+    if (![1, 2, 3].includes(it.severityLevel)) continue;
     const poly = it.floodArea && it.floodArea.polygon;
     if (!poly) continue;
     try {
@@ -1516,7 +1519,7 @@ async function hzFloods(centre, radiusKm) {
         else if (x.type === 'Polygon') rings.push(...x.coordinates); else if (x.type === 'MultiPolygon') x.coordinates.forEach(p => rings.push(...p)); };
       walk(g);
       const a = hzArea(rings);
-      if (a) out.push({ area: a, label: it.description || 'a flood warning area' });
+      if (a) out.push({ area: a, label: it.description || 'a flood warning area', level: it.severityLevel });
     } catch { /* skip this area */ }
   }
   return out;
@@ -1623,6 +1626,7 @@ async function hzAudit(coords, ctx) {
     if (ctx.ranges.some(r => hzInside(mid.longitude, mid.latitude, r))) kind = hzMoreSerious(kind, 'danger_area');
     const flood = ctx.floods.find(f => hzInside(mid.longitude, mid.latitude, f.area));
     if (flood && hzMoreSerious(kind, 'flood') === 'flood') { kind = 'flood'; name = flood.label; }
+    if (!kind) { const alert = ctx.floodAlerts.find(f => hzInside(mid.longitude, mid.latitude, f.area)); if (alert) { kind = 'flood_alert'; name = alert.label; } }
     const n = Math.max(1, Math.ceil(d / 20));
     for (let k = 0; k < n; k++) {
       const t = (k + 0.5) / n;
@@ -1678,7 +1682,7 @@ async function checkDaySafetyWeb(results, polylines) {
 // A chip row and the most serious hazard explained, for an alt card.
 function hazardChipsHtml(hazards) {
   if (!hazards || !hazards.length) return '';
-  return `<div class="hz-chips">${hazards.map(h => `<span class="hz-chip">${icon(h.kind === 'steep' ? 'mountain' : h.kind === 'flood' ? 'water' : h.kind === 'tidal' ? 'waves' : 'warning', 11)} ${HAZARD_COPY[h.kind].chip}</span>`).join('')}</div>`;
+  return `<div class="hz-chips">${hazards.map(h => `<span class="hz-chip">${icon(h.kind === 'steep' ? 'mountain' : (h.kind === 'flood' || h.kind === 'flood_alert') ? 'water' : h.kind === 'tidal' ? 'waves' : 'warning', 11)} ${HAZARD_COPY[h.kind].chip}</span>`).join('')}</div>`;
 }
 function hazardNoticeHtml(hazards) {
   if (!hazards || !hazards.length) return '';
