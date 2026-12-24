@@ -875,6 +875,17 @@ map.on('click', e => {
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
 async function checkSession() {
+  // A sign-in that failed comes back with the reason in the address. Say so
+  // on the page, then tidy the address. Only Supabase's short error code is
+  // shown: the description is free text anyone could put in a link.
+  const returned = new URLSearchParams(window.location.search + '&' + window.location.hash.replace(/^#+/, ''));
+  if (returned.get('error')) {
+    const code = returned.get('error_code') || returned.get('error');
+    console.warn('[auth] sign-in failed:', code, returned.get('error_description'));
+    document.getElementById('auth-err').textContent =
+      `Sign-in didn't finish${/^[a-z_]{1,40}$/.test(code) ? ` (${code})` : ''}. Please try again.`;
+    history.replaceState(null, '', window.location.pathname);
+  }
   const { data } = await sb.auth.getSession();
   if (data.session) {
     if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -986,9 +997,13 @@ async function signInWith(provider) {
   document.getElementById('auth-err').textContent = '';
   const btnId = provider === 'apple' ? 'btn-apple' : 'btn-google';
   setLoading(btnId, true);
+  // Back to the bare page. Supabase adds the session after a '#', so the
+  // current address (with a stray '#', or an earlier sign-in error) gave
+  // '##access_token=…', which the client can't read: signed in, but the page
+  // never knew.
   const { error } = await sb.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: window.location.href, scopes: provider === 'apple' ? 'name email' : undefined },
+    options: { redirectTo: window.location.origin + window.location.pathname, scopes: provider === 'apple' ? 'name email' : undefined },
   });
   if (error) { document.getElementById('auth-err').textContent = error.message; setLoading(btnId, false); }
 }
