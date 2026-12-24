@@ -50,7 +50,7 @@
     </header>
 
     <h1>Walking safely with Amble</h1>
-    <p class="meta">Last updated: 16 October 2026</p>
+    <p class="meta">Last updated: 24 December 2026</p>
 
     <p>Amble suggests walking routes generated from public OpenStreetMap data. The routes are not vetted by humans. They're computed by an algorithm. Most of the time they're great. Sometimes they're not. Read this before your first walk.</p>
 
@@ -64,6 +64,21 @@
       <li>A route that's technically walkable but unpleasant (e.g. running alongside a fast road with no proper pavement)</li>
     </ul>
     <p><strong>Treat every route Amble suggests as a starting point. If something looks off, trust your eyes, not the screen.</strong></p>
+
+    <h2 id="what-amble-checks">What Amble checks for you</h2>
+    <p>Amble reads the map data and live data below, and plans around what it finds. It can only check what's mapped or published, so these checks make a bad route less likely. They don't make any route safe.</p>
+    <ul>
+      <li><strong>Scrambles and rough mountain paths</strong> (OpenStreetMap's mountain path grades): avoided. If a route still uses one, or you put a pin on one, the route card says so.</li>
+      <li><strong>Faint paths</strong>, where mappers say the path is hard to see on the ground: avoided where there's another way, and flagged.</li>
+      <li><strong>Tidal paths</strong> that flood at high tide: avoided, and flagged with a reminder to check the tide times. Amble doesn't know the tide times.</li>
+      <li><strong>Military firing ranges</strong> (danger areas): avoided, and flagged. Amble doesn't know the firing times. Never pass red flags or lamps.</li>
+      <li><strong>Flood warnings</strong> (England): when you plan, Amble checks the Environment Agency's live flood warnings, avoids the areas they cover, and names them if a route still goes through one. Flood alerts ("flooding is possible") aren't used yet, and Wales and Scotland aren't covered yet.</li>
+      <li><strong>Cliff edges</strong>: a route that passes within about 15 m of a mapped cliff top says so. In Dog Mode, Amble keeps routes back from the edge where it can.</li>
+      <li><strong>Steep ground</strong>: once a route is planned, Amble checks it against terrain data and warns about stretches of 25% or steeper. The terrain data is detailed in England (Environment Agency LIDAR) and coarser elsewhere. Steep ground is flagged, not avoided.</li>
+      <li><strong>Finishing after dark</strong>: if a walk will end after sunset, the route says so.</li>
+    </ul>
+    <p>If you want scrambles or tidal paths on purpose, turn on <strong>Scrambles and tidal paths</strong> in More options. It switches itself off every time Amble starts, firing ranges and faint paths stay avoided, and the warnings still show.</p>
+    <p>What Amble can't know: closures, conditions on the day, livestock, how a path is after rain, or anything that isn't in the map data.</p>
 
     <h2>Things to do before every walk</h2>
     <ul>
@@ -96,7 +111,7 @@
       <li>Whether livestock might be present (Amble can route across rural bridleways and footpaths through farmland)</li>
       <li>Whether the surface is appropriate for your dog's paws (gravel, hot pavement, salt grit)</li>
     </ul>
-    <p>You know your dog. Amble doesn't.</p>
+    <p>Dog Mode does keep routes back from cliff edges where it can (see <a href="#what-amble-checks">What Amble checks</a>). Keep your dog on a lead near any edge. You know your dog. Amble doesn't.</p>
 
     <h2>Children, accessibility, mobility aids</h2>
     <ul>
@@ -118,7 +133,8 @@
     <p>If a route consistently sends you somewhere unsafe, please:</p>
     <ol>
       <li>The fastest fix is on OpenStreetMap itself: anyone can edit it. If a path is closed or a road is missing a pavement tag, fixing OSM helps every Amble user. See <a href="https://www.openstreetmap.org/edit">openstreetmap.org/edit</a>.</li>
-      <li>If you'd rather just tell us, email <a href="mailto:support@amble.fit">support@amble.fit</a> with:
+      <li>In the app, tap <strong>Report a problem with a path</strong> on the route card or after your walk. It opens an email to us with the place filled in.</li>
+      <li>Or email <a href="mailto:support@amble.fit">support@amble.fit</a> with:
         <ul>
           <li>The walk's start location</li>
           <li>Roughly where the problem is</li>
