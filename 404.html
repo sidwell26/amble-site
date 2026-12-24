@@ -10,8 +10,8 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link href="/vendor/maplibre-gl.css" rel="stylesheet">
+  <script src="/vendor/maplibre-gl.js" defer></script>
   <style>
     @font-face { font-family: 'Newsreader'; font-weight: 600; font-display: swap; src: url('/fonts/Newsreader-SemiBold.woff') format('woff'); }
     @font-face { font-family: 'Newsreader'; font-weight: 700; font-display: swap; src: url('/fonts/Newsreader-Bold.woff') format('woff'); }
@@ -23,18 +23,19 @@
       --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
     body { font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.5; }
     .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
     .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
     .brand { font-family: var(--font-display); font-weight: 700; font-size: 26px; color: var(--accent); text-decoration: none; }
-    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text2); }
+    .eyebrow { font-size: 14px; font-weight: 600; color: var(--text2); }
     h1 { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.15; margin: 4px 0 12px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: 0 2px 12px rgba(31,51,34,0.08); }
     #map { height: 380px; border-radius: 14px; overflow: hidden; margin: 14px 0; background: var(--surface2); }
     .stats { display: flex; gap: 8px; flex-wrap: wrap; }
     .stat { flex: 1; min-width: 100px; background: var(--surface2); border-radius: 12px; padding: 10px 12px; }
     .stat-val { font-family: var(--font-display); font-weight: 700; font-size: 22px; }
-    .stat-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text3); }
+    .stat-lbl { font-size: 13px; font-weight: 600; color: var(--text3); }
     .notice { background: var(--warn-tint); border: 1px solid var(--warn-border); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
     .notice-title { font-weight: 700; color: var(--warn-text); font-size: 14px; }
     .notice-body { font-size: 13px; color: var(--text2); margin-top: 2px; }
@@ -43,8 +44,11 @@
       font-size: 15px; font-weight: 700; text-decoration: none; border: 1px solid transparent; cursor: pointer; font-family: inherit; }
     .btn-primary { background: var(--accent); color: var(--on-accent); }
     .btn-outline { background: transparent; color: var(--accent); border-color: var(--border); }
-    .stores { display: flex; gap: 10px; flex-wrap: wrap; }
-    .stores .btn { flex: 1; min-width: 180px; }
+    .store-badges { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 10px; }
+    .store-badges a { display: inline-flex; border-radius: 8px; }
+    .store-badges img { height: 48px; width: auto; display: block; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .foot a, .muted a { text-decoration: underline; }
     .muted { font-size: 13px; color: var(--text3); }
     .foot { margin-top: 22px; font-size: 13px; color: var(--text3); }
     .foot a, .muted a { color: var(--accent); }
@@ -70,17 +74,22 @@
       </div>
       <div id="map"></div>
       <div id="hazards"></div>
+      <!-- Most people opening a shared walk don't have Amble yet, so getting
+           it comes first; on a phone it goes straight to that phone's store.
+           "Open in Amble" is for those who do (the walkr:// link only works
+           with the app installed, and not at all on a computer). -->
       <div class="actions">
-        <a class="btn btn-primary" id="open-app" href="#">Open in Amble</a>
+        <a class="btn btn-primary" id="get-app" href="https://apps.apple.com/gb/app/amble-walk-route-planner/id6769104293" hidden>Get Amble, free</a>
+        <a class="btn btn-outline" id="open-app" href="#" hidden>I have Amble: open this walk</a>
         <button class="btn btn-outline" id="gpx" type="button">Download GPX</button>
       </div>
     </div>
     <p class="muted" style="margin-top:14px">
-      Don't have Amble yet? It's free, and plans circular walks from wherever you are.
+      Amble is free, and plans circular walks from wherever you are.
     </p>
-    <div class="stores" style="margin-top:10px">
-      <a class="btn btn-outline" href="https://apps.apple.com/gb/app/amble-walk-route-planner/id6769104293">Get it on the App Store</a>
-      <a class="btn btn-outline" href="https://play.google.com/store/apps/details?id=fit.amble.app">Get it on Google Play</a>
+    <div class="store-badges" id="store-badges">
+      <a href="https://apps.apple.com/gb/app/amble-walk-route-planner/id6769104293"><img src="/badges/app-store.svg" width="144" height="48" alt="Download on the App Store"></a>
+      <a href="https://play.google.com/store/apps/details?id=fit.amble.app"><img src="/badges/google-play.png" width="161" height="48" alt="Get it on Google Play"></a>
     </div>
     <p class="foot">
       Routes are suggestions: check the ground, the weather and any signs as you go.
@@ -172,9 +181,11 @@ function drawMap(route) {
   if (typeof maplibregl === 'undefined') { document.getElementById('map').hidden = true; return; }
   const coords = route.coordinates.map(c => [c.longitude, c.latitude]);
   const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
+  // cooperativeGestures: on a phone one finger scrolls the page, two move
+  // the map (it trapped the scroll before).
   const map = new maplibregl.Map({
     container: 'map', style: '/map/amble-day.json', bounds, fitBoundsOptions: { padding: 40 },
-    attributionControl: { compact: true },
+    attributionControl: { compact: true }, cooperativeGestures: true,
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   // As soon as the style is in, without waiting for every tile.
@@ -216,7 +227,20 @@ function render(route, code) {
     box.append(title, body);
     hz.append(box);
   }
-  document.getElementById('open-app').href = `walkr://r/${code}`;
+  // Phones: "Get Amble" goes to that phone's store and "Open in Amble" is
+  // offered; the badges below are for computers.
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  if (isIOS || isAndroid) {
+    const getApp = document.getElementById('get-app');
+    if (isAndroid) getApp.href = 'https://play.google.com/store/apps/details?id=fit.amble.app';
+    getApp.hidden = false;
+    const openApp = document.getElementById('open-app');
+    openApp.href = `walkr://r/${code}`;
+    openApp.hidden = false;
+    document.getElementById('store-badges').hidden = true;
+  }
   document.getElementById('gpx').onclick = () => {
     const url = URL.createObjectURL(new Blob([gpxFor(route)], { type: 'application/gpx+xml' }));
     const a = document.createElement('a');
@@ -228,20 +252,22 @@ function render(route, code) {
   drawMap(route);
 }
 
-(async () => {
+// MapLibre loads deferred, so start once the document (and it) are ready.
+window.addEventListener('DOMContentLoaded', async () => {
   const m = location.pathname.match(CODE_RE);
-  if (!m) { show('notfound'); return; }
+  if (!m) { document.title = 'Page not found · Amble'; show('notfound'); return; }
   const code = m[1];
   show('shared');
   let route = null;
   try { route = await fetchRoute(code); } catch { route = null; }
   if (!route) {
+    document.title = "This link didn't open · Amble";
     document.getElementById('shared').hidden = true;
     show('missing');
     return;
   }
   render(route, code);
-})();
+});
 </script>
 </body>
 </html>

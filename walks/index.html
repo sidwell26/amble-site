@@ -26,19 +26,61 @@
   <meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="page-doc">
+  <nav class="topnav" aria-label="Main">
+    <div class="topnav-inner">
+      <a href="/" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32">
+            <defs>
+              <linearGradient id="bmsky-nav" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7a9472"/>
+                <stop offset="100%" stop-color="#5a7256"/>
+              </linearGradient>
+              <radialGradient id="bmsun-nav" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0%" stop-color="#fff5d0"/>
+                <stop offset="60%" stop-color="#f5e6a8"/>
+                <stop offset="100%" stop-color="#f5e6a8" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="bmclip-nav"><rect width="32" height="32" rx="7"/></clipPath>
+            </defs>
+            <g clip-path="url(#bmclip-nav)">
+              <rect width="32" height="32" fill="url(#bmsky-nav)"/>
+              <circle cx="22.9" cy="11.7" r="9.6" fill="url(#bmsun-nav)"/>
+              <circle cx="22.9" cy="11.7" r="2.9" fill="#f5e6a8"/>
+              <path d="M 0 22.4 Q 10.7 17.1, 20.3 20.3 Q 26.7 22.4, 32 20.3 L 32 32 L 0 32 Z" fill="#3f5b40" opacity="0.6"/>
+              <path d="M 0 25.1 Q 8 20.3, 17.1 22.4 Q 25.6 24.5, 32 22.4 L 32 32 L 0 32 Z" fill="#2d4530" opacity="0.85"/>
+              <path d="M 3.2 21.9 Q 16 17.6, 28.8 21.9" fill="none" stroke="#f5f1e8" stroke-width="0.5" stroke-linecap="round" opacity="0.6"/>
+              <circle cx="9.6" cy="24" r="0.7" fill="#f5f1e8"/>
+              <circle cx="11.7" cy="23.6" r="0.4" fill="#f5f1e8" opacity="0.5"/>
+              <circle cx="13.9" cy="23.3" r="0.4" fill="#f5f1e8" opacity="0.4"/>
+              <circle cx="16" cy="22.9" r="0.4" fill="#f5f1e8" opacity="0.3"/>
+            </g>
+          </svg>
+        </span>
+        <span class="brand-name">Amble</span>
+      </a>
+      <div class="topnav-links">
+        <a class="nav-wide" href="/#features">Features</a>
+        <a class="nav-wide" href="/#story">Story</a>
+        <a aria-current="page" href="/walks/">Walks</a>
+        <a href="/pricing.html">Pricing</a>
+        <a class="nav-wide" href="/plan.html">Plan a trip</a>
+        <a class="nav-wide" href="/legal/">Legal</a>
+      </div>
+    </div>
+  </nav>
   <main class="walks">
-    <a href="/" style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--bg-deep);text-decoration:none;display:inline-block;padding:6px 0">Amble</a>
     <h1>Circular walks in UK cities</h1>
     <p>Three loops from the centre of each city, 30, 60 and 90 minutes, planned by Amble on OpenStreetMap's paths. Each page has a map and GPX downloads. To start from your own door anywhere in the UK, use the Amble app (free).</p>
-    <ul>
+    <ul class="city-list">
       <li><a href="/walks/london.html">London</a> <span>2.3 km · 4.7 km · 6.4 km · past The Green Park</span></li>
-      <li><a href="/walks/manchester.html">Manchester</a> <span>2.2 km · 4.6 km · 6.6 km · past Rochdale Canal</span></li>
-      <li><a href="/walks/birmingham.html">Birmingham</a> <span>2.4 km · 4.6 km · 7.1 km · past River Rea</span></li>
+      <li><a href="/walks/manchester.html">Manchester</a> <span>2.2 km · 4.6 km · 6.6 km · past the Rochdale Canal</span></li>
+      <li><a href="/walks/birmingham.html">Birmingham</a> <span>2.4 km · 4.6 km · 7.1 km · past the River Rea</span></li>
       <li><a href="/walks/edinburgh.html">Edinburgh</a> <span>2.5 km · 4.6 km · 6.9 km · past Holyrood Park</span></li>
       <li><a href="/walks/glasgow.html">Glasgow</a> <span>2.4 km · 4.7 km · 7.2 km · past Rottenrow Gardens</span></li>
-      <li><a href="/walks/liverpool.html">Liverpool</a> <span>2.2 km · 5.2 km · 7.5 km · past Leeds and Liverpool Canal</span></li>
-      <li><a href="/walks/leeds.html">Leeds</a> <span>2.2 km · 4.7 km · 7.0 km · past River Aire</span></li>
-      <li><a href="/walks/bristol.html">Bristol</a> <span>2.4 km · 5.0 km · 7.2 km · past Floating Harbour</span></li>
+      <li><a href="/walks/liverpool.html">Liverpool</a> <span>2.2 km · 5.2 km · 7.5 km · past the Leeds and Liverpool Canal</span></li>
+      <li><a href="/walks/leeds.html">Leeds</a> <span>2.2 km · 4.7 km · 7.0 km · past the River Aire</span></li>
+      <li><a href="/walks/bristol.html">Bristol</a> <span>2.4 km · 5.0 km · 7.2 km · past the Floating Harbour</span></li>
       <li><a href="/walks/sheffield.html">Sheffield</a> <span>2.4 km · 4.3 km · 6.3 km · past Winter Garden</span></li>
       <li><a href="/walks/cardiff.html">Cardiff</a> <span>2.4 km · 4.9 km · 6.7 km · past Bute Park</span></li>
       <li><a href="/walks/newcastle.html">Newcastle</a> <span>2.4 km · 4.6 km · 7.2 km · past Leazes Park</span></li>
@@ -47,16 +89,68 @@
       <li><a href="/walks/brighton.html">Brighton</a> <span>2.3 km · 4.7 km · 6.7 km · past Pavilion Gardens</span></li>
       <li><a href="/walks/cambridge.html">Cambridge</a> <span>2.7 km · 4.3 km · 7.5 km · past Christ's Pieces</span></li>
       <li><a href="/walks/oxford.html">Oxford</a> <span>2.2 km · 4.8 km · 6.9 km · past Castle Mill Stream</span></li>
-      <li><a href="/walks/bath.html">Bath</a> <span>2.3 km · 4.1 km · 7.5 km · past River Avon</span></li>
+      <li><a href="/walks/bath.html">Bath</a> <span>2.3 km · 4.1 km · 7.5 km · past the River Avon</span></li>
       <li><a href="/walks/york.html">York</a> <span>2.2 km · 4.2 km · 7.2 km · past Tower Gardens, St George's Field</span></li>
-      <li><a href="/walks/aberdeen.html">Aberdeen</a> <span>2.2 km · 4.6 km · 6.5 km · past River Dee</span></li>
+      <li><a href="/walks/aberdeen.html">Aberdeen</a> <span>2.2 km · 4.6 km · 6.5 km · past the River Dee</span></li>
       <li><a href="/walks/dundee.html">Dundee</a> <span>2.3 km · 4.8 km · 6.3 km · past Dundee Waterfront Gardens</span></li>
-      <li><a href="/walks/norwich.html">Norwich</a> <span>2.4 km · 5.0 km · 7.0 km · past River Wensum</span></li>
+      <li><a href="/walks/norwich.html">Norwich</a> <span>2.4 km · 5.0 km · 7.0 km · past the River Wensum</span></li>
       <li><a href="/walks/plymouth.html">Plymouth</a> <span>2.3 km · 4.7 km · 6.7 km · past Central Park</span></li>
       <li><a href="/walks/southampton.html">Southampton</a> <span>2.3 km · 4.5 km · 6.6 km · past East (Andrews) Park</span></li>
-      <li><a href="/walks/reading.html">Reading</a> <span>2.3 km · 4.5 km · 7.0 km · past River Thames</span></li>
-      <li><a href="/walks/coventry.html">Coventry</a> <span>2.4 km · 4.7 km · 7.8 km · past River Sherbourne</span></li>
+      <li><a href="/walks/reading.html">Reading</a> <span>2.3 km · 4.5 km · 7.0 km · past the River Thames</span></li>
+      <li><a href="/walks/coventry.html">Coventry</a> <span>2.4 km · 4.7 km · 7.8 km · past the River Sherbourne</span></li>
     </ul>
   </main>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <defs>
+              <linearGradient id="bmsky-foot" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7a9472"/>
+                <stop offset="100%" stop-color="#5a7256"/>
+              </linearGradient>
+              <radialGradient id="bmsun-foot" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0%" stop-color="#fff5d0"/>
+                <stop offset="60%" stop-color="#f5e6a8"/>
+                <stop offset="100%" stop-color="#f5e6a8" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="bmclip-foot"><rect width="32" height="32" rx="7"/></clipPath>
+            </defs>
+            <g clip-path="url(#bmclip-foot)">
+              <rect width="32" height="32" fill="url(#bmsky-foot)"/>
+              <circle cx="22.9" cy="11.7" r="9.6" fill="url(#bmsun-foot)"/>
+              <circle cx="22.9" cy="11.7" r="2.9" fill="#f5e6a8"/>
+              <path d="M 0 22.4 Q 10.7 17.1, 20.3 20.3 Q 26.7 22.4, 32 20.3 L 32 32 L 0 32 Z" fill="#3f5b40" opacity="0.6"/>
+              <path d="M 0 25.1 Q 8 20.3, 17.1 22.4 Q 25.6 24.5, 32 22.4 L 32 32 L 0 32 Z" fill="#2d4530" opacity="0.85"/>
+              <path d="M 3.2 21.9 Q 16 17.6, 28.8 21.9" fill="none" stroke="#f5f1e8" stroke-width="0.5" stroke-linecap="round" opacity="0.6"/>
+              <circle cx="9.6" cy="24" r="0.7" fill="#f5f1e8"/>
+              <circle cx="11.7" cy="23.6" r="0.4" fill="#f5f1e8" opacity="0.5"/>
+              <circle cx="13.9" cy="23.3" r="0.4" fill="#f5f1e8" opacity="0.4"/>
+              <circle cx="16" cy="22.9" r="0.4" fill="#f5f1e8" opacity="0.3"/>
+            </g>
+          </svg>
+        </span>
+        <div>
+          <div class="footer-name">Amble</div>
+          <div class="footer-tagline">Fresh walking loops, on demand.</div>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Site">
+        <a href="/walks/">Circular walks</a>
+        <a href="/plan.html">Plan a trip</a>
+        <a href="/pricing.html">Pricing</a>
+        <a href="/legal/walking-safely.html">Walking safely</a>
+        <a href="/legal/privacy.html">Privacy</a>
+        <a href="/legal/terms.html">Terms</a>
+        <a href="/legal/attributions.html">Credits</a>
+        <a href="mailto:support@amble.fit">Contact</a>
+      </nav>
+      <div class="footer-meta">
+        <p>© 2026 Amble.</p>
+        <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

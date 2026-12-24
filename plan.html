@@ -16,9 +16,10 @@
   <meta name="twitter:image" content="https://amble.fit/og-image.png">
   <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <!-- Served from amble.fit (vendor/): MapLibre GL JS 4.7.1, supabase-js 2.121.0. -->
+  <link href="/vendor/maplibre-gl.css" rel="stylesheet">
+  <script src="/vendor/maplibre-gl.js"></script>
+  <script src="/vendor/supabase.js"></script>
   <style>
     /* The app's look (walkr/src/lib/theme.ts): cream paper, forest green,
        sage, Newsreader for titles. Fonts are served from amble.fit. */
@@ -35,7 +36,8 @@
       --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
       --shadow: 0 2px 12px rgba(31,51,34,0.10);
     }
-    .app { display: flex; flex-direction: column; height: 100vh; }
+    /* dvh: on phones 100vh ran under Safari's toolbar. */
+    .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
     .topbar {
       display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 52px;
       background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10;
@@ -52,13 +54,17 @@
     .section-title { font-size: 12px; font-weight: 700; color: var(--text3); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 12px; }
     #map { flex: 1; }
     /* Auth */
+    /* Scrolls when the card is taller than the window (a short laptop
+       screen); margin: auto keeps it centred otherwise without clipping. */
     #auth-panel {
       position: fixed; inset: 0; background: var(--bg);
-      display: flex; align-items: center; justify-content: center; z-index: 200;
+      display: flex; justify-content: center; z-index: 200;
+      overflow-y: auto; padding: 24px 0;
     }
     .auth-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
       padding: 32px; width: 360px; max-width: 90vw; display: flex; flex-direction: column; gap: 14px;
+      margin: auto;
     }
     .auth-logo { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--accent); text-align: center; margin: 0; }
     .auth-sub { font-size: 14px; color: var(--text2); text-align: center; line-height: 1.5; }
@@ -66,8 +72,10 @@
     /* Paywall card — shown instead of the planner for free-tier users */
     #paywall-panel {
       position: fixed; inset: 0; background: var(--bg);
-      display: none; align-items: center; justify-content: center; z-index: 200;
+      display: none; justify-content: center; z-index: 200;
+      overflow-y: auto; padding: 24px 0;
     }
+    #paywall-panel > .paywall-card { margin: auto; }
     .paywall-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
       padding: 32px; width: 400px; max-width: 92vw; display: flex; flex-direction: column; gap: 16px;
@@ -77,9 +85,18 @@
     .paywall-sub { font-size: 14px; color: var(--text2); text-align: center; line-height: 1.6; }
     .paywall-features { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
     .paywall-features li { font-size: 13px; color: var(--text2); display: flex; align-items: flex-start; gap: 10px; }
-    .paywall-features li::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .paywall-features li::before, .auth-points li::before {
+      content: ''; width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; background: var(--accent);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .auth-points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .auth-points li { font-size: 14px; color: var(--text2); display: flex; align-items: flex-start; gap: 10px; line-height: 1.45; }
+    .auth-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; text-align: center; margin: -8px 0 0; }
+    .auth-home { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; }
+    .auth-foot { font-size: 13px; color: var(--text2); text-align: center; line-height: 1.5; }
+    .auth-foot a { color: var(--accent); text-decoration: underline; }
     .paywall-price { font-size: 13px; color: var(--text3); text-align: center; }
-    .paywall-signout { font-size: 12px; color: var(--text3); text-align: center; cursor: pointer; text-decoration: underline; }
+    .paywall-signout { font: inherit; font-size: 13px; color: var(--text3); text-align: center; cursor: pointer; text-decoration: underline; background: none; border: none; min-height: 32px; }
     .trial-chip {
       font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap;
       border: 1px solid var(--accent); border-radius: 999px; padding: 3px 10px;
@@ -91,6 +108,10 @@
       border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; outline: none;
     }
     input:focus, textarea:focus { border-color: var(--accent); }
+    input:focus-visible, textarea:focus-visible { box-shadow: 0 0 0 3px rgba(45, 69, 48, 0.25); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    input:focus-visible, textarea:focus-visible { outline: none; }
+    [hidden] { display: none !important; }
     textarea { font-family: inherit; line-height: 1.5; resize: vertical; min-height: 84px; }
     .btn {
       padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 700;
@@ -110,9 +131,9 @@
     .place-wrap { position: relative; margin-bottom: 8px; }
     .place-wrap input { padding-right: 36px; }
     .place-clear {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: var(--text3); font-size: 16px;
-      cursor: pointer; padding: 0; line-height: 1; display: none;
+      position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text3);
+      cursor: pointer; padding: 8px; line-height: 0; display: none; border-radius: 6px;
     }
     .place-results {
       position: absolute; top: calc(100% + 4px); left: 0; right: 0;
@@ -120,6 +141,7 @@
       max-height: 200px; overflow-y: auto; z-index: 50; display: none;
     }
     .place-result {
+      display: block; width: 100%; text-align: left; font: inherit; background: none; border: none;
       padding: 10px 12px; font-size: 13px; color: var(--text); cursor: pointer;
       border-bottom: 1px solid var(--border);
     }
@@ -131,7 +153,7 @@
       background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
       margin-bottom: 8px;
     }
-    .place-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+    .place-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
     .dot-s { background: var(--accent); color: var(--on-accent); }
     .dot-f { background: var(--red); color: #fff; }
     .place-set-name { flex: 1; font-size: 13px; font-weight: 600; }
@@ -183,8 +205,9 @@
     .day-slider-row { padding: 2px 12px 8px; }
     .day-slider {
       -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
-      border-radius: 2px; outline: none; cursor: pointer;
+      border-radius: 2px; cursor: pointer;
     }
+    .day-slider:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
     .day-slider::-webkit-slider-thumb {
       -webkit-appearance: none; appearance: none;
       width: 20px; height: 20px; border-radius: 50%; cursor: grab;
@@ -197,6 +220,7 @@
       background: var(--surface); border-bottom: 1px solid var(--border);
     }
     .candidate-pill {
+      font: inherit; text-align: left; width: 100%;
       padding: 10px 12px;
       background: var(--surface2); border: 1.5px solid var(--border); border-radius: 10px;
       cursor: pointer; transition: border-color 0.15s, background 0.15s;
@@ -221,6 +245,7 @@
     .sleep-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .sleep-night-label { font-size: 12px; font-weight: 700; color: var(--text2); flex: 1; }
     .accom-card {
+      font: inherit; text-align: left; width: 100%; color: inherit;
       display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
       background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
       margin-bottom: 6px; cursor: pointer; transition: border-color 0.15s;
@@ -257,7 +282,7 @@
     .alt-stat { flex: 1; padding: 6px 4px; text-align: center; border-right: 1px solid var(--border); }
     .alt-stat:last-child { border-right: none; }
     .alt-stat-val { font-size: 13px; font-weight: 700; color: var(--text); }
-    .alt-stat-lbl { font-size: 9px; font-weight: 700; color: var(--text3); letter-spacing: 0.6px; text-transform: uppercase; }
+    .alt-stat-lbl { font-size: 12px; font-weight: 600; color: var(--text3); }
     .alt-surface { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 6px; }
     .hz-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 2px 0 6px; }
     .hz-chip { font-size: 12px; font-weight: 700; color: #92400e; background: #f8e7cf; border-radius: 999px; padding: 2px 8px; display: inline-flex; align-items: center; gap: 4px; }
@@ -290,16 +315,16 @@
     /* POI filter chips */
     .poi-chip-row { display: flex; gap: 6px; margin-bottom: 8px; }
     .poi-chip {
-      flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px;
-      padding: 6px 6px; background: var(--surface2);
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; font-family: inherit;
+      min-height: 36px; padding: 6px 8px; background: var(--surface2);
       border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
       font-size: 12px; font-weight: 700; color: var(--text2);
       transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
     .poi-chip.on { color: #fff; }
     .poi-chip-badge {
-      min-width: 16px; height: 16px; border-radius: 8px; background: var(--border);
-      font-size: 9px; font-weight: 700; color: var(--text3);
+      min-width: 18px; height: 18px; border-radius: 9px; background: var(--border);
+      font-size: 12px; font-weight: 700; color: var(--text3);
       display: flex; align-items: center; justify-content: center; padding: 0 3px;
     }
     .poi-chip.on .poi-chip-badge { background: rgba(255,255,255,0.3); color: #fff; }
@@ -329,7 +354,7 @@
     .custom-wp-pin {
       width: 28px; height: 28px; border-radius: 50%; background: var(--accent);
       border: 2.5px solid #fff; display: flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 700; color: var(--on-accent); cursor: pointer;
+      font-size: 12px; font-weight: 700; color: var(--on-accent); cursor: pointer;
       box-shadow: 0 2px 6px rgba(0,0,0,0.5);
     }
     /* Stats row */
@@ -348,7 +373,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px 20px; font-size: 14px; font-weight: 600; color: var(--text);
       box-shadow: var(--shadow); opacity: 0; pointer-events: none;
-      transition: opacity 0.2s; z-index: 300; white-space: nowrap;
+      transition: opacity 0.2s; z-index: 300; max-width: min(90vw, 480px); text-align: center;
     }
     #toast.show { opacity: 1; }
     #toast.green { border-color: var(--accent); color: var(--accent); }
@@ -358,7 +383,7 @@
       position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
       background: var(--accent); color: var(--on-accent); padding: 8px 18px;
       border-radius: 20px; font-size: 13px; font-weight: 700; pointer-events: none;
-      z-index: 20; display: none; white-space: nowrap;
+      z-index: 20; display: none; max-width: 90%; text-align: center;
     }
     /* Map pins */
     .map-pin {
@@ -373,6 +398,13 @@
     /* Loading spinner inline */
     .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .btn .icon, .day-picker-back .icon, .elev-toggle .icon, .waypoint-toggle .icon { vertical-align: -3px; }
+    .icon-btn { background: none; border: none; color: var(--text3); cursor: pointer; padding: 6px; line-height: 0; border-radius: 6px; flex-shrink: 0; }
+    .icon-btn:hover { color: var(--text); background: var(--surface); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .spinner { animation-duration: 1.6s; }
+    }
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
     @media (max-width: 640px) {
@@ -400,9 +432,18 @@
 <!-- Auth overlay -->
 <div id="auth-panel">
   <div class="auth-card">
+    <a class="auth-home" href="/"><span data-icon="back" data-size="16"></span> amble.fit</a>
     <h1 class="auth-logo">Amble</h1>
-    <p class="auth-sub">Sign in with the same account you use in the app. Your planned trip syncs straight to your phone.</p>
-    <p id="auth-err" class="auth-err"></p>
+    <p class="auth-title">Multi-day trip planner</p>
+    <p class="auth-sub">Plan a walk over several days on a big screen, then walk it with the Amble app on your phone.</p>
+    <ul class="auth-points">
+      <li>Pick a start, a finish and how far to walk each day</li>
+      <li>Choose the route, your overnight stops and each day's path</li>
+      <li>Every day is checked for the same hazards as the app</li>
+      <li>Send the trip to your phone, or export it as GPX</li>
+    </ul>
+    <p class="auth-sub">Sign in with the account you use in the app. The planner is part of Amble Pro, with a 30-day free trial.</p>
+    <p id="auth-err" class="auth-err" role="alert"></p>
     <button class="btn" id="btn-apple" onclick="signInWith('apple')"
       style="display:flex;align-items:center;justify-content:center;gap:10px;background:#000;color:#fff;width:100%;min-height:44px">
       <svg width="16" height="16" viewBox="0 0 814 1000" fill="white"><path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 442.9 37.1 262.3 71.5 159.4c20.8-60.7 73.1-100.9 130.9-100.9 56.7 0 93.2 37.9 166.1 37.9 68.7 0 111.9-37.9 170.5-37.9 57.9 0 109.8 34.6 132.9 87.7zm-45.8-187.4c-20.8 24.5-56.3 43.6-90.6 43.6-4.5 0-9-.6-13.5-1.3-1.3-4.5-1.9-9.7-1.9-14.8 0-44.2 29.3-90.5 61.6-116.2 19.5-15.5 54.7-27.3 84.1-27.9 1.3 5.2 1.9 10.3 1.9 15.5 0 46.1-27.9 90.5-41.6 101.1z"/></svg>
@@ -413,12 +454,14 @@
       <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.58-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
       Continue with Google
     </button>
+    <p class="auth-foot">Don't have Amble yet? It's free on <a href="https://apps.apple.com/gb/app/amble-walk-route-planner/id6769104293">iPhone</a> and <a href="https://play.google.com/store/apps/details?id=fit.amble.app">Android</a>. <a href="/pricing.html">What's in Pro</a></p>
   </div>
 </div>
 
 <!-- Paywall overlay — shown for signed-in free-tier users -->
 <div id="paywall-panel">
   <div class="paywall-card">
+    <a class="auth-home" href="/"><span data-icon="back" data-size="16"></span> amble.fit</a>
     <div class="paywall-logo">Amble</div>
     <div class="paywall-title">Web planner is a Pro feature</div>
     <p class="paywall-sub">Plan multi-day trips on your laptop and walk them on your phone, instantly synced.</p>
@@ -440,13 +483,10 @@
     <p id="paywall-trial-used" class="paywall-sub" style="display:none">
       You've used your free trial. Subscribe in the Amble app to keep planning here.
     </p>
-    <p id="paywall-err" class="auth-err"></p>
-    <a class="btn btn-outline" href="https://amble.fit/pricing.html" target="_blank"
-      style="text-align:center;text-decoration:none">
-      Get Amble Pro — £2.99/month
-    </a>
-    <p class="paywall-price">or £24.99/year · cancel any time in App Store / Google Play</p>
-    <p class="paywall-signout" onclick="signOut()">Sign out</p>
+    <p id="paywall-err" class="auth-err" role="alert"></p>
+    <p class="paywall-price">Pro is £2.99 a month, £24.99 a year or £49.99 once. You subscribe in the Amble app, through the App Store or Google Play, and the planner opens here straight away. Cancel any time in your phone's settings.</p>
+    <a class="btn btn-outline" href="/pricing.html" style="text-align:center;text-decoration:none">Compare Free and Pro</a>
+    <button type="button" class="paywall-signout" onclick="signOut()">Sign out</button>
   </div>
 </div>
 
@@ -474,7 +514,7 @@
 
       <!-- Panel 1: Details -->
       <div class="sidebar-section" id="p1">
-        <div class="section-title">1 — Trip details</div>
+        <div class="section-title">Trip details</div>
 
         <div style="margin-bottom:12px">
           <label for="trip-name">Trip name</label>
@@ -483,7 +523,7 @@
 
         <!-- Start search -->
         <div style="margin-bottom:4px">
-          <label>Start point</label>
+          <label for="start-input">Start point</label>
           <div id="start-set" class="place-set" style="display:none">
             <div class="place-dot dot-s">S</div>
             <div class="place-set-name" id="start-set-name"></div>
@@ -492,7 +532,7 @@
           <div class="place-wrap" id="start-search-wrap">
             <input type="text" id="start-input" placeholder="Search for a place or click the map…" autocomplete="off"
               oninput="onPlaceInput('start')" onfocus="onPlaceFocus('start')" onkeydown="onPlaceKey(event,'start')">
-            <button class="place-clear" id="start-clear" onclick="clearInput('start')">×</button>
+            <button type="button" class="place-clear" id="start-clear" aria-label="Clear the start" onclick="clearInput('start')"><span data-icon="close" data-size="16"></span></button>
             <div class="place-results" id="start-results"></div>
           </div>
         </div>
@@ -505,7 +545,7 @@
 
         <!-- Finish search -->
         <div style="margin-bottom:12px" id="finish-wrap">
-          <label>Finish point</label>
+          <label for="finish-input">Finish point</label>
           <div id="finish-set" class="place-set" style="display:none">
             <div class="place-dot dot-f">F</div>
             <div class="place-set-name" id="finish-set-name"></div>
@@ -514,19 +554,19 @@
           <div class="place-wrap" id="finish-search-wrap">
             <input type="text" id="finish-input" placeholder="Search for a place or click the map…" autocomplete="off"
               oninput="onPlaceInput('finish')" onfocus="onPlaceFocus('finish')" onkeydown="onPlaceKey(event,'finish')">
-            <button class="place-clear" id="finish-clear" onclick="clearInput('finish')">×</button>
+            <button type="button" class="place-clear" id="finish-clear" aria-label="Clear the finish" onclick="clearInput('finish')"><span data-icon="close" data-size="16"></span></button>
             <div class="place-results" id="finish-results"></div>
           </div>
         </div>
 
         <div class="stat-row">
           <div class="stat-box">
-            <label>Days</label>
+            <label for="day-count">Days</label>
             <input type="number" id="day-count" min="1" max="14" value="3" oninput="updateGenBtn()">
             <div class="stat-sub">1 – 14</div>
           </div>
           <div class="stat-box">
-            <label>km / day</label>
+            <label for="km-day">km a day</label>
             <input type="number" id="km-day" min="3" max="40" value="15">
             <div class="stat-sub">3 – 40 km</div>
           </div>
@@ -539,9 +579,9 @@
         </label>
 
         <button class="btn btn-accent" id="gen-btn" onclick="customRouteMode ? goToStep('waypoints') : generateSkeleton()" disabled>
-          Generate route candidates
+          Find routes
         </button>
-        <div id="gen-err" style="font-size:12px;color:var(--red);margin-top:8px;min-height:16px"></div>
+        <div id="gen-err" role="alert" style="font-size:13px;color:var(--red);margin-top:8px;min-height:16px"></div>
 
         <div class="gpx-divider">
           <div class="gpx-divider-line"></div>
@@ -565,7 +605,7 @@
         <div class="candidates-scroll" id="candidates-strip" style="display:none"></div>
 
         <div class="sidebar-section">
-          <div class="section-title">2 — Route skeleton</div>
+          <div class="section-title">Your route</div>
 
           <!-- Summary stats row -->
           <div class="stats-row" id="skeleton-stats">
@@ -579,8 +619,8 @@
             Drag the numbered day-end markers on the map, or use the sliders below each day, to shift where each day ends.
           </p>
           <!-- Skeleton elevation profile -->
-          <button class="elev-toggle" onclick="toggleSkeletonElevProfile()">
-            ▲ Elevation profile <span id="skel-elev-chevron">▾</span>
+          <button class="elev-toggle" aria-expanded="false" onclick="toggleSkeletonElevProfile()">
+            <span data-icon="elevation" data-size="14"></span> Elevation profile <span id="skel-elev-chevron" data-icon="chevronDown" data-size="14"></span>
           </button>
           <div id="skel-elev-panel" class="elev-panel" style="display:none">
             <svg id="skel-elev-svg" class="elev-svg" height="70" viewBox="0 0 300 70"
@@ -603,45 +643,45 @@
             <div class="elev-coord" id="sep-coord"></div>
           </div>
 
-          <button class="btn btn-outline btn-sm" onclick="goBack()" style="width:100%;margin-bottom:8px">‹ Change start / finish</button>
-          <button class="btn btn-outline btn-sm" onclick="regenerate()" style="width:100%;margin-bottom:8px">↺ Regenerate candidates</button>
-          <button class="btn btn-accent" onclick="confirmSkeleton()">Confirm skeleton →</button>
+          <button class="btn btn-outline btn-sm" onclick="goBack()" style="width:100%;margin-bottom:8px"><span data-icon="back" data-size="15"></span> Change the start or finish</button>
+          <button class="btn btn-outline btn-sm" onclick="regenerate()" style="width:100%;margin-bottom:8px"><span data-icon="refresh" data-size="15"></span> Show other routes</button>
+          <button class="btn btn-accent" onclick="confirmSkeleton()">Use this route</button>
         </div>
       </div>
 
       <!-- Panel: Custom waypoints builder (replaces skeleton review in custom mode) -->
       <div id="p-waypoints" style="display:none;flex-direction:column;overflow:hidden">
         <div class="day-picker-header">
-          <button class="day-picker-back" onclick="goToStep(1)">‹ Back</button>
+          <button class="day-picker-back" onclick="goToStep(1)"><span data-icon="back" data-size="15"></span> Back</button>
           <div class="day-picker-title">Add waypoints</div>
         </div>
         <div style="padding:12px 16px;border-bottom:1px solid var(--border)">
-          <p style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:10px">Select a day tab, then click the map to place must-pass waypoints for that day. BRouter routes between them.</p>
+          <p style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:10px">Pick a day, then click the map to place points that day must pass. Amble plans the paths between them.</p>
           <!-- Day tabs -->
           <div id="wp-day-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
           <!-- POI filters -->
           <div style="font-size:12px;font-weight:700;color:var(--text3);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px">Show on map</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="wp-poi-chips">
-            <div class="poi-chip" id="wp-chip-landmark" onclick="toggleWpPoi('landmark')"><span data-icon="landmark" data-size="13"></span> Landmarks</div>
-            <div class="poi-chip" id="wp-chip-water" onclick="toggleWpPoi('water')"><span data-icon="water" data-size="13"></span> Water</div>
-            <div class="poi-chip" id="wp-chip-shop" onclick="toggleWpPoi('shop')"><span data-icon="shop" data-size="13"></span> Food</div>
-            <div class="poi-chip" id="wp-chip-camp" onclick="toggleWpPoi('camp')"><span data-icon="tent" data-size="13"></span> Stay</div>
+            <button type="button" class="poi-chip" id="wp-chip-landmark" aria-pressed="false" onclick="toggleWpPoi('landmark')"><span data-icon="landmark" data-size="13"></span> Landmarks</button>
+            <button type="button" class="poi-chip" id="wp-chip-water" aria-pressed="false" onclick="toggleWpPoi('water')"><span data-icon="water" data-size="13"></span> Water</button>
+            <button type="button" class="poi-chip" id="wp-chip-shop" aria-pressed="false" onclick="toggleWpPoi('shop')"><span data-icon="shop" data-size="13"></span> Food</button>
+            <button type="button" class="poi-chip" id="wp-chip-camp" aria-pressed="false" onclick="toggleWpPoi('camp')"><span data-icon="tent" data-size="13"></span> Stay</button>
           </div>
           <!-- Waypoint list for active day -->
           <div id="wp-day-waypoints" style="margin-bottom:10px;display:flex;flex-direction:column;gap:4px">
             <p style="font-size:12px;color:var(--text3)">Click the map to add waypoints for Day 1</p>
           </div>
           <button class="btn btn-accent" id="wp-build-btn" onclick="buildSkeletonFromWaypoints()" disabled style="opacity:0.4">
-            Build skeleton from waypoints →
+            Build the route
           </button>
-          <div id="wp-err" style="font-size:12px;color:var(--red);margin-top:6px;min-height:14px"></div>
+          <div id="wp-err" role="alert" style="font-size:13px;color:var(--red);margin-top:6px;min-height:14px"></div>
         </div>
       </div>
 
       <!-- Panel 2.5: Sleep picker -->
       <div id="p25" style="display:none">
         <div class="day-picker-header">
-          <button class="day-picker-back" onclick="goToStep(2)">‹ Skeleton</button>
+          <button class="day-picker-back" onclick="goToStep(2)"><span data-icon="back" data-size="15"></span> Route</button>
           <div class="day-picker-title">Overnight stops</div>
           <div class="day-picker-nav" id="sleep-nav"></div>
         </div>
@@ -653,7 +693,7 @@
       <!-- Panel 3: Per-day route picker -->
       <div id="p3" style="display:none">
         <div class="day-picker-header">
-          <button class="day-picker-back" id="day-picker-back-btn" onclick="dayPickerBack()">‹ Back</button>
+          <button class="day-picker-back" id="day-picker-back-btn" onclick="dayPickerBack()"><span data-icon="back" data-size="15"></span> Back</button>
           <div class="day-picker-title" id="day-picker-title">Day 1</div>
           <div class="day-picker-nav" id="day-picker-nav"></div>
         </div>
@@ -664,7 +704,7 @@
 
       <!-- Panel 4: Sync -->
       <div class="sidebar-section" id="p4" style="display:none">
-        <div class="section-title">4 — Sync to phone</div>
+        <div class="section-title">Send to your phone</div>
         <div class="summary-card">
           <label for="sum-name">Trip name</label>
           <input type="text" id="sum-name" placeholder="My trip" oninput="onTripNameInput(this.value)">
@@ -679,7 +719,7 @@
         <button class="btn btn-accent" id="sync-btn" onclick="syncToPhone()"><span data-icon="cloudUpload"></span> Sync to Amble on my phone</button>
         <div class="sync-msg" id="sync-msg"></div>
         <p style="font-size:12px;color:var(--text3);text-align:center;line-height:1.5;margin-top:6px">
-          On your phone: open Amble → Multi-day → pull to refresh. The trip will be ready to walk straight away.
+          Open Amble on your phone. The trip comes across when the app syncs (each time it opens, or tap Sync now on the Profile tab) and waits under Plan, then Multi-day.
         </p>
         <div class="gpx-divider" style="margin:14px 0 2px">
           <div class="gpx-divider-line"></div>
@@ -694,7 +734,7 @@
           One track per day, with the end of each day marked, ready for your GPS device or another app.
         </p>
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
-          <button class="btn btn-outline btn-sm" onclick="newTrip()" style="width:100%">+ Plan another trip</button>
+          <button class="btn btn-outline btn-sm" onclick="newTrip()" style="width:100%"><span data-icon="plus" data-size="15"></span> Plan another trip</button>
         </div>
       </div>
 
@@ -704,9 +744,9 @@
       <div id="map" style="width:100%;height:100%"></div>
       <div id="pick-hint"></div>
       <!-- Map style toggle -->
-      <button id="topo-btn" onclick="toggleMapStyle()" title="Toggle terrain map" style="
+      <button id="topo-btn" onclick="toggleMapStyle()" title="Terrain map" aria-label="Terrain map" aria-pressed="false" style="
         position:absolute;bottom:120px;right:10px;z-index:10;
-        width:36px;height:36px;border-radius:8px;border:none;cursor:pointer;
+        width:40px;height:40px;border-radius:8px;border:none;cursor:pointer;
         background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,0.4);
         font-size:18px;display:flex;align-items:center;justify-content:center;
         color:var(--text2);transition:background 0.15s;
@@ -715,12 +755,12 @@
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // Icons from the app (walkr/src/components/ui/icons.generated.ts: Lucide,
 // ISC licence). The app doesn't use emoji as icons, so neither does this.
-const ICONS = {"tent":[["path",{"d":"M3.5 21 14 3"}],["path",{"d":"M20.5 21 10 3"}],["path",{"d":"M15.5 21 12 15l-3.5 6"}],["path",{"d":"M2 21h20"}]],"bed":[["path",{"d":"M2 4v16"}],["path",{"d":"M2 8h18a2 2 0 0 1 2 2v10"}],["path",{"d":"M2 17h20"}],["path",{"d":"M6 8v9"}]],"home":[["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],"mountain":[["path",{"d":"M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"}]],"trees":[["path",{"d":"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0"}],["path",{"d":"M7 16v6"}],["path",{"d":"M13 19v3"}],["path",{"d":"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"}]],"tree":[["path",{"d":"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7z"}],["path",{"d":"M12 22v-3"}]],"leaf":[["path",{"d":"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"}],["path",{"d":"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"}]],"waves":[["path",{"d":"M2 12q2.5 2 5 0t5 0 5 0 5 0"}],["path",{"d":"M2 19q2.5 2 5 0t5 0 5 0 5 0"}],["path",{"d":"M2 5q2.5 2 5 0t5 0 5 0 5 0"}]],"water":[["path",{"d":"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"}]],"shop":[["path",{"d":"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"}],["path",{"d":"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"}],["circle",{"cx":"18","cy":"20","r":"2"}],["circle",{"cx":"8","cy":"20","r":"2"}]],"landmark":[["path",{"d":"M10 18v-7"}],["path",{"d":"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"}],["path",{"d":"M14 18v-7"}],["path",{"d":"M18 18v-7"}],["path",{"d":"M3 22h18"}],["path",{"d":"M6 18v-7"}]],"pin":[["path",{"d":"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"}],["circle",{"cx":"12","cy":"10","r":"3"}]],"mapPinned":[["path",{"d":"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"}],["path",{"d":"M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197"}],["circle",{"cx":"12","cy":"8","r":"2"}]],"compass":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"}]],"warning":[["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]],"cloudUpload":[["path",{"d":"M12 13v8"}],["path",{"d":"M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"}],["path",{"d":"m9 16 3-3 3 3"}]]};
+const ICONS = {"close":[["path",{"d":"M18 6 6 18"}],["path",{"d":"m6 6 12 12"}]],"back":[["path",{"d":"m15 18-6-6 6-6"}]],"chevronDown":[["path",{"d":"m6 9 6 6 6-6"}]],"chevronUp":[["path",{"d":"m18 15-6-6-6 6"}]],"check":[["path",{"d":"M20 6 9 17l-5-5"}]],"plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"refresh":[["path",{"d":"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"}],["path",{"d":"M21 3v5h-5"}],["path",{"d":"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"}],["path",{"d":"M8 16H3v5"}]],"elevation":[["path",{"d":"M3 3v16a2 2 0 0 0 2 2h16"}],["path",{"d":"M7 11.207a.5.5 0 0 1 .146-.353l2-2a.5.5 0 0 1 .708 0l3.292 3.292a.5.5 0 0 0 .708 0l4.292-4.292a.5.5 0 0 1 .854.353V16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"}]],"tent":[["path",{"d":"M3.5 21 14 3"}],["path",{"d":"M20.5 21 10 3"}],["path",{"d":"M15.5 21 12 15l-3.5 6"}],["path",{"d":"M2 21h20"}]],"bed":[["path",{"d":"M2 4v16"}],["path",{"d":"M2 8h18a2 2 0 0 1 2 2v10"}],["path",{"d":"M2 17h20"}],["path",{"d":"M6 8v9"}]],"home":[["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],"mountain":[["path",{"d":"M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"}]],"trees":[["path",{"d":"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0"}],["path",{"d":"M7 16v6"}],["path",{"d":"M13 19v3"}],["path",{"d":"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"}]],"tree":[["path",{"d":"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7z"}],["path",{"d":"M12 22v-3"}]],"leaf":[["path",{"d":"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"}],["path",{"d":"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"}]],"waves":[["path",{"d":"M2 12q2.5 2 5 0t5 0 5 0 5 0"}],["path",{"d":"M2 19q2.5 2 5 0t5 0 5 0 5 0"}],["path",{"d":"M2 5q2.5 2 5 0t5 0 5 0 5 0"}]],"water":[["path",{"d":"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"}]],"shop":[["path",{"d":"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"}],["path",{"d":"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"}],["circle",{"cx":"18","cy":"20","r":"2"}],["circle",{"cx":"8","cy":"20","r":"2"}]],"landmark":[["path",{"d":"M10 18v-7"}],["path",{"d":"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"}],["path",{"d":"M14 18v-7"}],["path",{"d":"M18 18v-7"}],["path",{"d":"M3 22h18"}],["path",{"d":"M6 18v-7"}]],"pin":[["path",{"d":"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"}],["circle",{"cx":"12","cy":"10","r":"3"}]],"mapPinned":[["path",{"d":"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"}],["path",{"d":"M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197"}],["circle",{"cx":"12","cy":"8","r":"2"}]],"compass":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"}]],"warning":[["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]],"cloudUpload":[["path",{"d":"M12 13v8"}],["path",{"d":"M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"}],["path",{"d":"m9 16 3-3 3 3"}]]};
 function icon(name, size = 16, color = 'currentColor') {
   const inner = (ICONS[name] || []).map(([tag, attrs]) =>
     `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('');
@@ -732,6 +772,15 @@ function styleIconMarker(el, name, bg, size = 26) {
   el.innerHTML = icon(name, Math.round(size * 0.55), '#fff');
 }
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon, Number(el.dataset.size) || 15); });
+// Camera moves jump instead of flying when the system asks for reduced motion.
+const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Opens or closes an elevation panel's chevron and its button's state.
+function setChevron(id, open) {
+  const chev = document.getElementById(id);
+  if (!chev) return;
+  chev.innerHTML = icon(open ? 'chevronUp' : 'chevronDown', 14);
+  chev.closest('button')?.setAttribute('aria-expanded', String(open));
+}
 const SUPABASE_URL  = 'https://cygimxakzteygjeureqv.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_KPfqJPj4N5It7cy6y7DAZQ_8uIPQ0q8';
 const BROUTER_URL   = 'https://routing.amble.fit/brouter';
@@ -1118,10 +1167,10 @@ function showResults(which, results) {
     const parts = r.display_name.split(',');
     const primary = escapeHtml(parts[0]);
     const secondary = escapeHtml(parts.slice(1, 3).join(',').trim());
-    return `<div class="place-result" onclick="selectPlace('${which}',${i})" data-idx="${i}">
+    return `<button type="button" class="place-result" onclick="selectPlace('${which}',${i})" data-idx="${i}">
       <div>${primary}</div>
       <div class="place-result-sub">${secondary}</div>
-    </div>`;
+    </button>`;
   }).join('');
   el._data = results;
   el.style.display = 'block';
@@ -1148,13 +1197,13 @@ function setPlace(which, coord, label) {
     if (startMarker) startMarker.remove();
     startMarker = new maplibregl.Marker({ element: makePin('S', '#2d4530', '#f5f1e8') })
       .setLngLat([coord.longitude, coord.latitude]).addTo(map);
-    map.flyTo({ center: [coord.longitude, coord.latitude], zoom: Math.max(map.getZoom(), 10) });
+    map[REDUCE_MOTION ? 'jumpTo' : 'flyTo']({ center: [coord.longitude, coord.latitude], zoom: Math.max(map.getZoom(), 10) });
   } else {
     trip.finish = coord; trip.finishLabel = label;
     if (finishMarker) finishMarker.remove();
     finishMarker = new maplibregl.Marker({ element: makePin('F', '#b42318', '#fff') })
       .setLngLat([coord.longitude, coord.latitude]).addTo(map);
-    map.flyTo({ center: [coord.longitude, coord.latitude], zoom: Math.max(map.getZoom(), 10) });
+    map[REDUCE_MOTION ? 'jumpTo' : 'flyTo']({ center: [coord.longitude, coord.latitude], zoom: Math.max(map.getZoom(), 10) });
   }
   document.getElementById(`${which}-set-name`).textContent = label;
   document.getElementById(`${which}-set`).style.display = 'flex';
@@ -2285,7 +2334,7 @@ async function planSkeletonCandidates(start, finish, isLoop, targetDayCount, tar
     }
   }
 
-  if (results.length === 0) throw new Error('Could not generate any skeleton candidates');
+  if (results.length === 0) throw new Error("Couldn't find a walkable route between these places. Try a start or finish nearer a path or village, or fewer km a day.");
 
   // Deduplicate.
   const deduped = [];
@@ -2396,8 +2445,8 @@ async function generateSkeleton() {
     fitMap(candidates[0].skeleton.coordinates);
     goToStep(2);
   } catch (e) {
-    document.getElementById('gen-err').textContent = e.message || 'Route generation failed';
-    toast(e.message || 'Route generation failed', 'red');
+    document.getElementById('gen-err').textContent = planErrorText(e);
+    toast("Couldn't plan the route", 'red');
   }
   setLoading('gen-btn', false);
 }
@@ -2419,7 +2468,7 @@ function applyCandidate(idx) {
   if (skelPanel) skelPanel.style.display = 'none';
   skelElevVisible = false;
   const skelChev = document.getElementById('skel-elev-chevron');
-  if (skelChev) skelChev.textContent = '▾';
+  setChevron('skel-elev-chevron', false);
   renderOnMap();
   placeDayEndMarkers();
   renderDayList();
@@ -2451,17 +2500,19 @@ function renderCandidateStrip() {
   strip.innerHTML = candidates.map((c, i) => {
     const naturePct = Math.round((c.greeneryFraction || 0) * 100);
     const sub = naturePct > 0 ? `${c.kmTotal} km · ${naturePct}% nature` : `${c.kmTotal} km`;
-    return `<div class="candidate-pill${i === activeCandidateIdx ? ' active' : ''}" id="cpill-${i}" onclick="selectCandidate(${i})">
+    return `<button type="button" class="candidate-pill${i === activeCandidateIdx ? ' active' : ''}" id="cpill-${i}" aria-pressed="${i === activeCandidateIdx}" onclick="selectCandidate(${i})">
       <div class="cpill-label">${c.label}</div>
       <div class="cpill-sub">${sub}</div>
-    </div>`;
+    </button>`;
   }).join('');
 }
 
 function selectCandidate(idx) {
   if (idx === activeCandidateIdx) return;
   document.getElementById(`cpill-${activeCandidateIdx}`)?.classList.remove('active');
+  document.getElementById(`cpill-${activeCandidateIdx}`)?.setAttribute('aria-pressed', 'false');
   document.getElementById(`cpill-${idx}`)?.classList.add('active');
+  document.getElementById(`cpill-${idx}`)?.setAttribute('aria-pressed', 'true');
   applyCandidate(idx);
   fitMap(trip.skeleton.coordinates);
 }
@@ -2534,7 +2585,7 @@ function fitMap(coords) {
     if (c.latitude < minLat) minLat = c.latitude; if (c.latitude > maxLat) maxLat = c.latitude;
     if (c.longitude < minLng) minLng = c.longitude; if (c.longitude > maxLng) maxLng = c.longitude;
   }
-  map.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: { top: 60, bottom: 60, left: 60, right: 60 }, duration: 800 });
+  map.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: { top: 60, bottom: 60, left: 60, right: 60 }, duration: REDUCE_MOTION ? 0 : 800 });
 }
 
 // ── Day list + sliders ────────────────────────────────────────────────────────
@@ -2670,10 +2721,10 @@ async function onStopInput() {
       const parts = r.display_name.split(',');
       const primary = escapeHtml(parts[0]);
       const secondary = escapeHtml(parts.slice(1, 3).join(',').trim());
-      return `<div class="place-result" onclick="selectStop(${i})">
+      return `<button type="button" class="place-result" onclick="selectStop(${i})">
         <div>${primary}</div>
         <div class="place-result-sub">${secondary}</div>
-      </div>`;
+      </button>`;
     }).join('');
     el._data = results;
     el.style.display = 'block';
@@ -2755,7 +2806,7 @@ function renderStopList() {
     `<div class="stop-row">
       <span class="stop-row-name">${icon('bed', 13)} ${escapeHtml(s.name)}</span>
       <span class="stop-row-day">after Day ${s.dayIndex + 1}</span>
-      <button class="btn btn-outline btn-sm" style="padding:4px 8px;flex-shrink:0" onclick="removeStop('${s.id}')">✕</button>
+      <button class="icon-btn" aria-label="Remove ${escapeHtml(s.name)}" onclick="removeStop('${s.id}')">${icon('close', 16)}</button>
     </div>`
   ).join('');
 }
@@ -2859,15 +2910,15 @@ async function syncToPhone() {
       { onConflict: 'id,user_id' }
     );
     if (error) {
-      msg.textContent = '✕ ' + error.message; msg.className = 'sync-msg err';
-      toast('Sync failed', 'red');
+      msg.textContent = "Couldn't send it: " + error.message; msg.className = 'sync-msg err';
+      toast("Couldn't send the trip", 'red');
     } else {
-      msg.textContent = '✓ Synced! Open Amble on your phone → pull to refresh → ready to walk.';
+      msg.innerHTML = icon('check', 15) + ' Sent. Open Amble on your phone: it\'s under Plan, then Multi-day.';
       msg.className = 'sync-msg ok';
-      toast('Synced ✓', 'green');
+      toast('Sent to your phone', 'green');
     }
   } catch (e) {
-    msg.textContent = '✕ ' + (e && e.message ? e.message : 'Sync failed'); msg.className = 'sync-msg err';
+    msg.textContent = "Couldn't send it: " + (e && e.message ? e.message : 'check your connection and try again'); msg.className = 'sync-msg err';
     toast('Sync failed', 'red');
   } finally {
     setLoading('sync-btn', false);
@@ -3072,7 +3123,7 @@ async function onGpxFileSelected(e) {
   const suggestedDays = Math.min(14, Math.max(1, Math.round(km / 15)));
 
   // Show the file name in the UI
-  document.getElementById('gpx-import-name').textContent = `✓ ${filename} · ${km.toFixed(1)} km`;
+  document.getElementById('gpx-import-name').textContent = `${filename} · ${km.toFixed(1)} km`;
   document.getElementById('gen-err').textContent = '';
 
   // Ask how many days — fill the form values and pre-populate name, then jump to skeleton
@@ -3182,7 +3233,7 @@ async function downloadTripGpx() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { toast('Sign in to export GPX', 'red'); return; }
   const gpx = buildTripGpx();
-  if (!gpx) { toast('No skeleton to export', 'red'); return; }
+  if (!gpx) { toast('Plan a route first', 'red'); return; }
   const safeName = (trip.name || 'amble-trip').replace(/[^a-z0-9\-_ ]/gi, '').replace(/\s+/g, '-').toLowerCase();
   const blob = new Blob([gpx], { type: 'application/gpx+xml' });
   const url = URL.createObjectURL(blob);
@@ -3191,7 +3242,7 @@ async function downloadTripGpx() {
   document.body.appendChild(a); a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 5000);
-  toast('GPX downloaded ✓', 'green');
+  toast('GPX downloaded', 'green');
 }
 
 // ── Overpass helpers ──────────────────────────────────────────────────────────
@@ -3821,8 +3872,8 @@ function renderSleepStep() {
     </div>`;
   }
   html += `<div style="margin-top:8px;display:flex;gap:8px">
-    <button class="btn btn-outline btn-sm" onclick="goToStep(2)" style="flex:1">‹ Back</button>
-    <button class="btn btn-accent btn-sm" onclick="startDayPicker()" style="flex:1">Continue →</button>
+    <button class="btn btn-outline btn-sm" onclick="goToStep(2)" style="flex:1">${icon('back', 15)} Back</button>
+    <button class="btn btn-accent btn-sm" onclick="startDayPicker()" style="flex:1">Continue</button>
   </div>`;
   document.getElementById('sleep-body').innerHTML = html;
 
@@ -3879,8 +3930,8 @@ function showSleepConfirm(dayIdx, poiIdx) {
         <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">${escapeHtml(poi.name)}</div>
         <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${escapeHtml(poi.kind || '')} · ${distStr}</div>
         <div style="display:flex;gap:6px">
-          <button onclick="closeSleepConfirm()" style="flex:1;padding:6px 0;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:12px;cursor:pointer">✕ Cancel</button>
-          <button onclick="confirmSleepPick(${dayIdx},${poiIdx})" style="flex:2;padding:6px 0;background:var(--accent);border:none;border-radius:6px;color:var(--on-accent);font-size:12px;font-weight:700;cursor:pointer">Sleep here</button>
+          <button onclick="closeSleepConfirm()" style="flex:1;padding:9px 0;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:13px;cursor:pointer">Cancel</button>
+          <button onclick="confirmSleepPick(${dayIdx},${poiIdx})" style="flex:2;padding:9px 0;background:var(--accent);border:none;border-radius:6px;color:var(--on-accent);font-size:13px;font-weight:700;cursor:pointer">Sleep here</button>
         </div>
       </div>
     `)
@@ -3958,26 +4009,26 @@ function renderSleepNight(i, coord, parks) {
       const badge = gd
         ? `<span style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-dim);border:1px solid var(--border);border-radius:6px;padding:1px 5px;align-self:center">${icon(gd.icon, 11)} ${gd.label}</span>`
         : '';
-      return `<div class="accom-card${pick && pick.id === p.id ? ' picked' : ''}" onclick="pickSleepByIdx(${i}, ${j})">
+      return `<button type="button" class="accom-card${pick && pick.id === p.id ? ' picked' : ''}" aria-pressed="${!!(pick && pick.id === p.id)}" onclick="pickSleepByIdx(${i}, ${j})">
         <div class="accom-emoji">${icon(p.icon || 'bed', 20)}</div>
         <div style="flex:1">
           <div class="accom-name">${escapeHtml(p.name)}</div>
           <div class="accom-dist">${p.distM < 1000 ? p.distM + 'm away' : (p.distM/1000).toFixed(1) + 'km away'}</div>
         </div>
         ${badge}
-        ${pick && pick.id === p.id ? '<div style="color:var(--accent);font-size:16px;align-self:center">✓</div>' : ''}
-      </div>`;
+        ${pick && pick.id === p.id ? `<div style="color:var(--accent);align-self:center">${icon('check', 18)}</div>` : ''}
+      </button>`;
     }).join('');
   }
   // Wild-camp + explicit skip option
-  html += `<div class="accom-card${pick === 'skip' ? ' picked' : ''}" onclick="pickSleep(${i}, 'skip')">
+  html += `<button type="button" class="accom-card${pick === 'skip' ? ' picked' : ''}" aria-pressed="${pick === 'skip'}" onclick="pickSleep(${i}, 'skip')">
     <div class="accom-emoji">${icon('tent', 20)}</div>
     <div style="flex:1">
       <div class="accom-name">Wild camp here</div>
       <div class="accom-dist">Mark the day-end point; no booked accommodation</div>
     </div>
-    ${pick === 'skip' ? '<div style="color:var(--accent);font-size:16px;align-self:center">✓</div>' : ''}
-  </div>
+    ${pick === 'skip' ? `<div style="color:var(--accent);align-self:center">${icon('check', 18)}</div>` : ''}
+  </button>
   <button onclick="pickSleep(${i}, 'skip')" style="width:100%;margin-top:6px;padding:8px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:12px;cursor:pointer;text-align:center">
     Skip Night ${i + 1} — leave as free cut
   </button>
@@ -4180,7 +4231,7 @@ async function renderDayPicker(dayIdx) {
   const n = trip.targetDayCount;
   document.getElementById('day-picker-title').textContent = `Day ${dayIdx + 1}`;
   document.getElementById('day-picker-nav').textContent = `${dayIdx + 1} / ${n}`;
-  document.getElementById('day-picker-back-btn').textContent = dayIdx === 0 ? `‹ ${n > 1 ? 'Stops' : 'Skeleton'}` : `‹ Day ${dayIdx}`;
+  document.getElementById('day-picker-back-btn').innerHTML = `${icon('back', 15)} ${dayIdx === 0 ? (n > 1 ? 'Stops' : 'Route') : `Day ${dayIdx}`}`;
 
   const body = document.getElementById('day-picker-body');
   body.innerHTML = `<div class="accom-loading" id="alts-loading"><span class="spinner"></span> Generating routes for Day ${dayIdx + 1}…</div>`;
@@ -4296,8 +4347,8 @@ function renderDayPickerBody(alts, dayIdx) {
   html += `<div id="hz-notice-slot">${hazardNoticeHtml(alts[pickedFlavour]?.hazards)}</div>`;
 
   // Elevation profile (collapsed by default, expands on toggle)
-  html += `<button class="elev-toggle" onclick="toggleElevProfile()">
-    ▲ Elevation profile <span id="elev-toggle-chevron">▾</span>
+  html += `<button class="elev-toggle" aria-expanded="false" onclick="toggleElevProfile()">
+    ${icon('elevation', 14)} Elevation profile <span id="elev-toggle-chevron">${icon('chevronDown', 14)}</span>
   </button>
   <div id="elev-panel" class="elev-panel" style="display:none">
     <svg id="elev-svg" class="elev-svg" height="70" viewBox="0 0 300 70"
@@ -4342,7 +4393,7 @@ function renderDayPickerBody(alts, dayIdx) {
 
   // Waypoint toggle
   html += `<button class="waypoint-toggle${waypointMode ? ' on' : ''}" id="wp-toggle" onclick="toggleWaypointMode()">
-    ${waypointMode ? '✕ Cancel waypoint' : '+ Add waypoint (tap map)'}
+    ${waypointMode ? `${icon('close', 14)} Cancel the waypoint` : `${icon('plus', 14)} Add a waypoint (click the map)`}
   </button>`;
 
   if (customWaypoints.length > 0) {
@@ -4354,9 +4405,7 @@ function renderDayPickerBody(alts, dayIdx) {
           padding:4px 6px;margin-bottom:3px;background:var(--surface2);
           border-radius:6px;font-size:12px;color:var(--text)">
         <span>${wpIcon} ${escapeHtml(label)}</span>
-        <button onclick="removeCustomWaypointByIdx(${i})"
-          style="background:none;border:none;color:var(--text3);font-size:13px;
-            cursor:pointer;padding:0 4px;line-height:1" title="Remove">✕</button>
+        <button class="icon-btn" onclick="removeCustomWaypointByIdx(${i})" aria-label="Remove ${escapeHtml(label)}">${icon('close', 16)}</button>
       </div>`;
     });
     html += `</div>`;
@@ -4365,7 +4414,7 @@ function renderDayPickerBody(alts, dayIdx) {
   // Pick button
   const isLast = dayIdx === n - 1;
   html += `<button class="pick-btn" onclick="pickDay(${dayIdx})">
-    ${isLast ? 'Finish planning →' : `Use this route · Day ${dayIdx + 2} →`}
+    ${isLast ? 'Finish planning' : `Use this route, then Day ${dayIdx + 2}`}
   </button>`;
 
   document.getElementById('day-picker-body').innerHTML = html;
@@ -5069,7 +5118,7 @@ function toggleWaypointMode() {
   const btn = document.getElementById('wp-toggle');
   if (btn) {
     btn.classList.toggle('on', waypointMode);
-    btn.textContent = waypointMode ? '✕ Cancel waypoint' : '+ Add waypoint (tap map)';
+    btn.innerHTML = waypointMode ? `${icon('close', 14)} Cancel the waypoint` : `${icon('plus', 14)} Add a waypoint (click the map)`;
   }
   const hint = document.getElementById('pick-hint');
   if (waypointMode) {
@@ -5127,7 +5176,7 @@ async function replanWithVias() {
   replanPending = true;
   replanQueued = false;
   const hint = document.getElementById('pick-hint');
-  if (hint) { hint.textContent = '↺ Building custom route…'; hint.style.display = 'block'; }
+  if (hint) { hint.textContent = 'Building your route…'; hint.style.display = 'block'; }
 
   const { start, end } = getDayBounds(currentDayIdx);
   const viaCoords = customWaypoints.map(w => w.coord);
@@ -5328,9 +5377,8 @@ let skelElevVisible = false;
 function toggleSkeletonElevProfile() {
   skelElevVisible = !skelElevVisible;
   const panel = document.getElementById('skel-elev-panel');
-  const chev  = document.getElementById('skel-elev-chevron');
   if (panel) panel.style.display = skelElevVisible ? 'block' : 'none';
-  if (chev)  chev.textContent = skelElevVisible ? '▴' : '▾';
+  setChevron('skel-elev-chevron', skelElevVisible);
   if (skelElevVisible && !skelElevData && trip.skeleton) {
     loadSkelElevProfile(trip.skeleton.coordinates);
   }
@@ -5425,9 +5473,8 @@ function onSkelElevMove(e) {
 function toggleElevProfile() {
   elevProfileVisible = !elevProfileVisible;
   const panel = document.getElementById('elev-panel');
-  const chev  = document.getElementById('elev-toggle-chevron');
   if (panel) panel.style.display = elevProfileVisible ? 'block' : 'none';
-  if (chev)  chev.textContent = elevProfileVisible ? '▴' : '▾';
+  setChevron('elev-toggle-chevron', elevProfileVisible);
   if (elevProfileVisible && !elevProfileData && currentDayAlts?.[pickedFlavour]) {
     loadElevProfile(currentDayAlts[pickedFlavour].coordinates);
   }
@@ -5558,6 +5605,16 @@ function updateGenBtn() {
   document.getElementById('gen-btn').disabled = !ready;
 }
 
+// Routing errors in words people can act on, not the service's own.
+function planErrorText(e) {
+  const m = (e && e.message) || '';
+  if (/^Couldn't/.test(m)) return m;
+  if (/No route|Routing failed|Empty route|HTTP|outside acceptable|too short/i.test(m)) {
+    return "Couldn't find a walkable route between these places. Try a start or finish nearer a path or village, or fewer km a day.";
+  }
+  return "Something went wrong planning the route. Check your connection and try again.";
+}
+
 function setLoading(id, on) {
   const b = document.getElementById(id);
   if (!b) return;
@@ -5601,7 +5658,7 @@ function newTrip() {
   wpPois = {}; wpPoiOn = { landmark: false, water: false, shop: false, camp: false };
   map.getCanvas().style.cursor = '';
   const genBtn = document.getElementById('gen-btn');
-  if (genBtn) { genBtn.textContent = 'Generate route candidates'; genBtn.onclick = generateSkeleton; }
+  if (genBtn) { genBtn.textContent = 'Find routes'; genBtn.onclick = generateSkeleton; }
   poiData = { water: [], shop: [], landmark: [] };
   poiVisible = { water: false, shop: false, landmark: false };
   if (startMarker) { startMarker.remove(); startMarker = null; }
@@ -5652,6 +5709,7 @@ function toggleMapStyle() {
     map.setStyle(TOPO_STYLE);
     btn.style.background = 'var(--accent)';
     btn.style.color = 'var(--on-accent)';
+    btn.setAttribute('aria-pressed', 'true');
     // Re-add route sources/layers after style change
     map.once('styledata', () => {
       rebuildMapLayers();
@@ -5659,6 +5717,7 @@ function toggleMapStyle() {
   } else {
     mapStyleMode = 'standard';
     map.setStyle(MAP_STYLE);
+    btn.setAttribute('aria-pressed', 'false');
     btn.style.background = 'var(--surface)';
     btn.style.color = 'var(--text2)';
     map.once('styledata', () => {
@@ -5708,10 +5767,10 @@ function onCustomRouteToggle() {
   customRouteMode = document.getElementById('is-custom-route').checked;
   const btn = document.getElementById('gen-btn');
   if (customRouteMode) {
-    btn.textContent = 'Place waypoints →';
+    btn.textContent = 'Place waypoints';
     btn.onclick = () => goToStep('waypoints');
   } else {
-    btn.textContent = 'Generate route candidates';
+    btn.textContent = 'Find routes';
     btn.onclick = generateSkeleton;
   }
   updateGenBtn();
@@ -5769,9 +5828,9 @@ function renderWpDayList() {
   }
   el.innerHTML = wpts.map((c, i) => `
     <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--surface2);border-radius:6px;font-size:12px">
-      <span style="width:18px;height:18px;border-radius:50%;background:${DAY_COLORS[wpActiveDayIdx]};color:#fff;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
+      <span style="width:22px;height:22px;border-radius:50%;background:${DAY_COLORS[wpActiveDayIdx]};color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
       <span style="flex:1;color:var(--text2)">${c.latitude.toFixed(4)}, ${c.longitude.toFixed(4)}</span>
-      <button onclick="removeWpWaypoint(${wpActiveDayIdx},${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0;line-height:1">✕</button>
+      <button class="icon-btn" onclick="removeWpWaypoint(${wpActiveDayIdx},${i})" aria-label="Remove point ${i + 1}">${icon('close', 16)}</button>
     </div>
   `).join('');
 }
@@ -5783,7 +5842,7 @@ function addWpWaypoint(lat, lon) {
   const col = DAY_COLORS[dayIdx];
 
   const el = document.createElement('div');
-  el.style.cssText = `width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:${col};color:#fff;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer`;
+  el.style.cssText = `width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:${col};color:#fff;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer`;
   el.textContent = idx + 1;
   el.title = 'Click to remove';
   el.onclick = () => removeWpWaypoint(dayIdx, wpDayWaypoints[dayIdx].indexOf(coord));
@@ -5829,6 +5888,7 @@ async function toggleWpPoi(kind) {
   wpPoiOn[kind] = !wpPoiOn[kind];
 
   const col = WP_POI_COLORS[kind];
+  chip.setAttribute('aria-pressed', String(!!wpPoiOn[kind]));
   chip.style.background = wpPoiOn[kind] ? col : '';
   chip.style.borderColor = wpPoiOn[kind] ? col : '';
   chip.style.color = wpPoiOn[kind] ? '#fff' : '';
@@ -5910,7 +5970,7 @@ async function buildSkeletonFromWaypoints() {
 
   if (!start || !finish) {
     err.textContent = 'Set start and finish first.';
-    btn.disabled = false; btn.textContent = 'Build skeleton from waypoints →';
+    btn.disabled = false; btn.textContent = 'Build the route';
     return;
   }
 
@@ -5931,7 +5991,7 @@ async function buildSkeletonFromWaypoints() {
       if (!endPos && !isLast) {
         // No waypoints for this day — use a simple midpoint along overall route
         err.textContent = `Day ${i+1} has no waypoints. Add at least one.`;
-        btn.disabled = false; btn.textContent = 'Build skeleton from waypoints →';
+        btn.disabled = false; btn.textContent = 'Build the route';
         return;
       }
 
@@ -5941,7 +6001,7 @@ async function buildSkeletonFromWaypoints() {
 
       if (waypoints.length < 2) {
         err.textContent = `Day ${i+1} needs at least one waypoint.`;
-        btn.disabled = false; btn.textContent = 'Build skeleton from waypoints →';
+        btn.disabled = false; btn.textContent = 'Build the route';
         return;
       }
 
@@ -5987,7 +6047,7 @@ async function buildSkeletonFromWaypoints() {
   } catch(e) {
     err.textContent = 'Routing failed: ' + (e.message || 'try different waypoints');
   } finally {
-    btn.disabled = false; btn.textContent = 'Build skeleton from waypoints →';
+    btn.disabled = false; btn.textContent = 'Build the route';
     updateWpBuildBtn();
   }
 }
@@ -5996,7 +6056,7 @@ function addCrWaypoint(lat, lon) {
   const idx = crWaypoints.length;
   const isFirst = idx === 0;
   const el = document.createElement('div');
-  el.style.cssText = `width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:grab;background:${isFirst ? '#2d4530' : '#b45309'};color:#fff`;
+  el.style.cssText = `width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:grab;background:${isFirst ? '#2d4530' : '#b45309'};color:#fff`;
   el.textContent = isFirst ? 'S' : idx;
   const marker = new maplibregl.Marker({ element: el, draggable: true })
     .setLngLat([lon, lat])
@@ -6042,9 +6102,9 @@ function renderCrWaypointList() {
   }
   el.innerHTML = crWaypoints.map((w, i) => `
     <div style="display:flex;align-items:center;gap:6px;padding:4px 6px;background:var(--surface2);border-radius:6px;font-size:12px">
-      <span style="width:16px;height:16px;border-radius:50%;background:${i === 0 ? '#2d4530' : '#b45309'};color:#fff;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i === 0 ? 'S' : i}</span>
+      <span style="width:22px;height:22px;border-radius:50%;background:${i === 0 ? '#2d4530' : '#b45309'};color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i === 0 ? 'S' : i}</span>
       <span style="flex:1;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${w.lat.toFixed(4)}, ${w.lon.toFixed(4)}</span>
-      <button onclick="removeCrWaypoint(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:0;font-size:13px;line-height:1">✕</button>
+      <button class="icon-btn" onclick="removeCrWaypoint(${i})" aria-label="Remove point ${i === 0 ? 'S' : i}">${icon('close', 16)}</button>
     </div>
   `).join('');
 }

@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["W68ABZQ5AG.fit.amble.app"],
+        "components": [
+          { "/": "/r/*", "comment": "Walks shared from the app open in the app" }
+        ]
+      }
+    ]
+  }
+}

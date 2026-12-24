@@ -27,9 +27,9 @@
 
   --ink: #1a2419;              /* near-black, but warm */
   --ink-muted: #5a665a;        /* muted body copy */
-  --ink-faint: #8a958a;        /* subtle metadata */
+  --ink-faint: #667066;        /* subtle metadata: 4.9:1 on the page, 4.6:1 on cream */
   --ink-on-dark: #f5f1e8;      /* cream on the dark bands */
-  --ink-on-dark-faint: rgba(245, 241, 232, 0.7);
+  --ink-on-dark-faint: rgba(245, 241, 232, 0.7); /* large text only on --bg-mid */
 
   --border: #e5e2da;
   --border-strong: #c8c2b3;
@@ -69,7 +69,28 @@ a {
 }
 a:hover { color: var(--accent-hover); }
 
+/* Links inside running text are underlined: by colour alone a link in grey
+   text was 1.14:1 against its neighbours. Navigation, buttons and lists of
+   links stay plain. */
+p a, li a, dd a, figcaption a, td a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+.topnav a, .footer a, .doc-footer a, .cta, .cta-light, .city-links a, .walk-cta a,
+.walks .city-list a, .store-badges a, .plan-card a.cta { text-decoration: none; }
+
+/* A visible focus ring for keyboard users, cream on the dark bands. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.long-strip :focus-visible, .cta-band :focus-visible, .walk-cta :focus-visible { outline-color: var(--ink-on-dark); }
+
 img, svg { display: block; max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .cta:hover, .cta-light:hover, .store-badges a:hover { transform: none !important; }
+}
 
 /* ───────────────────────────────────────────────────────────────────
    Top nav (marketing pages only)
@@ -132,6 +153,11 @@ img, svg { display: block; max-width: 100%; }
   .topnav-links .nav-wide { display: none; }
 }
 .topnav-links a:hover { color: var(--ink); }
+/* The page you're on. */
+.topnav-links a[aria-current="page"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
 
 /* ───────────────────────────────────────────────────────────────────
    Hero (marketing only)
@@ -304,16 +330,12 @@ img, svg { display: block; max-width: 100%; }
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
+/* Not links, so no hover lift (it read as clickable). */
 .feature-card {
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 28px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.feature-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
 }
 .feature-icon {
   width: 56px;
@@ -441,10 +463,11 @@ img, svg { display: block; max-width: 100%; }
   letter-spacing: -0.5px;
   margin: 0 0 16px;
 }
+/* Full cream: at 70% it was 3.2:1 where the gradient is lightest. */
 .cta-band > .cta-band-inner > p {
   font-size: 17px;
   line-height: 1.55;
-  color: var(--ink-on-dark-faint);
+  color: var(--ink-on-dark);
   margin: 0 0 28px;
 }
 /* Light-on-dark CTA — used on the green CTA band where the standard
@@ -470,8 +493,8 @@ img, svg { display: block; max-width: 100%; }
   box-shadow: var(--shadow-md);
 }
 .cta-fineprint {
-  font-size: 13px;
-  color: var(--ink-on-dark-faint);
+  font-size: 14px;
+  color: var(--ink-on-dark);
   margin: 0;
 }
 .cta-fineprint a {
@@ -719,3 +742,79 @@ img, svg { display: block; max-width: 100%; }
   .page-doc h2 { font-size: 20px; }
   .page-doc table { font-size: 14px; }
 }
+
+/* ───────────────────────────────────────────────────────────────────
+   Store badges (Apple's and Google's own artwork, same height)
+   ─────────────────────────────────────────────────────────────────── */
+
+.store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.cta-band .store-badges { justify-content: center; margin-bottom: 18px; }
+.store-badges a {
+  display: inline-flex;
+  border-radius: 8px;
+  transition: transform 0.1s ease;
+}
+.store-badges a:hover { transform: translateY(-1px); }
+.store-badges img { height: 52px; width: auto; }
+
+/* ───────────────────────────────────────────────────────────────────
+   Pricing: Free and Pro side by side
+   ─────────────────────────────────────────────────────────────────── */
+
+.plans {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0 8px;
+}
+.plan-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plan-card.pro { border: 2px solid var(--accent); }
+.page-doc .plan-card h2 { margin: 0; font-size: 24px; }
+.page-doc .plan-price { font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--ink); margin: 0; line-height: 1.1; }
+.page-doc .plan-price small { font-family: var(--font-body); font-size: 15px; font-weight: 500; color: var(--ink-muted); }
+.page-doc .plan-card ul { margin: 4px 0 8px; padding-left: 20px; }
+.page-doc .plan-card li { font-size: 15px; margin-bottom: 4px; }
+.page-doc .plan-note { font-size: 14px; line-height: 1.5; color: var(--ink-muted); margin: 0; }
+.plan-card .store-badges img { height: 44px; }
+@media (max-width: 640px) {
+  .plans { grid-template-columns: 1fr; }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   Walk pages: links to the other cities, as 44px chips
+   ─────────────────────────────────────────────────────────────────── */
+
+.city-links {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.city-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--bg-cream);
+  border: 1px solid var(--border);
+  color: var(--bg-deep);
+  font-size: 15px;
+  font-weight: 600;
+}
+.city-links a:hover { border-color: var(--accent); color: var(--accent); }

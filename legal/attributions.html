@@ -18,26 +18,26 @@
   <meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="page-doc">
-  <div class="doc-container">
-    <header class="doc-header">
-      <a href="/" class="brand-link" aria-label="Amble home">
+  <nav class="topnav" aria-label="Main">
+    <div class="topnav-inner">
+      <a href="/" class="brand-link">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="36" height="36">
+          <svg viewBox="0 0 32 32" width="32" height="32">
             <defs>
-              <linearGradient id="bmsky-attributions" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="bmsky-nav" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#7a9472"/>
                 <stop offset="100%" stop-color="#5a7256"/>
               </linearGradient>
-              <radialGradient id="bmsun-attributions" cx="0.5" cy="0.5" r="0.5">
+              <radialGradient id="bmsun-nav" cx="0.5" cy="0.5" r="0.5">
                 <stop offset="0%" stop-color="#fff5d0"/>
                 <stop offset="60%" stop-color="#f5e6a8"/>
                 <stop offset="100%" stop-color="#f5e6a8" stop-opacity="0"/>
               </radialGradient>
-              <clipPath id="bmclip-attributions"><rect width="32" height="32" rx="7"/></clipPath>
+              <clipPath id="bmclip-nav"><rect width="32" height="32" rx="7"/></clipPath>
             </defs>
-            <g clip-path="url(#bmclip-attributions)">
-              <rect width="32" height="32" fill="url(#bmsky-attributions)"/>
-              <circle cx="22.9" cy="11.7" r="9.6" fill="url(#bmsun-attributions)"/>
+            <g clip-path="url(#bmclip-nav)">
+              <rect width="32" height="32" fill="url(#bmsky-nav)"/>
+              <circle cx="22.9" cy="11.7" r="9.6" fill="url(#bmsun-nav)"/>
               <circle cx="22.9" cy="11.7" r="2.9" fill="#f5e6a8"/>
               <path d="M 0 22.4 Q 10.7 17.1, 20.3 20.3 Q 26.7 22.4, 32 20.3 L 32 32 L 0 32 Z" fill="#3f5b40" opacity="0.6"/>
               <path d="M 0 25.1 Q 8 20.3, 17.1 22.4 Q 25.6 24.5, 32 22.4 L 32 32 L 0 32 Z" fill="#2d4530" opacity="0.85"/>
@@ -49,12 +49,19 @@
             </g>
           </svg>
         </span>
+        <span class="brand-name">Amble</span>
       </a>
-      <div>
-        <div class="name">Amble</div>
-        <div class="subname">Credits &amp; Attributions</div>
+      <div class="topnav-links">
+        <a class="nav-wide" href="/#features">Features</a>
+        <a class="nav-wide" href="/#story">Story</a>
+        <a href="/walks/">Walks</a>
+        <a href="/pricing.html">Pricing</a>
+        <a class="nav-wide" href="/plan.html">Plan a trip</a>
+        <a class="nav-wide" aria-current="page" href="/legal/">Legal</a>
       </div>
-    </header>
+    </div>
+  </nav>
+  <div class="doc-container">
 
     <h1>Credits &amp; Attributions</h1>
     <p class="meta">Amble is built on the work of the open-data and open-source community.</p>
@@ -71,6 +78,7 @@
 
     <h2>Map renderer</h2>
     <p>Native map rendering by <a href="https://maplibre.org"><strong>MapLibre</strong></a>, an open-source fork of Mapbox GL.</p>
+    <p>The maps on this website use <strong>MapLibre GL JS</strong> 4.7.1 (BSD 3-Clause), served from amble.fit. <a href="/vendor/maplibre-gl-LICENSE.txt">Licence</a>.</p>
 
     <h2>Routing engines</h2>
     <p>Amble's primary route generation runs entirely on-device using a custom algorithm. For fallback routing, Amble uses:</p>
@@ -106,7 +114,7 @@
       <li><a href="https://reactnative.dev"><strong>React Native</strong></a> — Apache 2.0</li>
       <li><a href="https://expo.dev"><strong>Expo</strong></a> — MIT</li>
       <li><a href="https://github.com/pmndrs/zustand"><strong>Zustand</strong></a> — MIT</li>
-      <li><a href="https://supabase.com"><strong>Supabase</strong></a> — Apache 2.0 (cloud sync, when signed in)</li>
+      <li><a href="https://supabase.com"><strong>Supabase</strong></a> — Apache 2.0 (cloud sync, when signed in). The web planner uses supabase-js 2.121.0 (MIT), served from amble.fit. <a href="/vendor/supabase-js-LICENSE.txt">Licence</a>.</li>
       <li>And many others. Every open-source component in the app, with its copyright notice and licence text, is listed on <a href="open-source.html">Open-source licences</a>.</li>
     </ul>
 
@@ -114,16 +122,63 @@
     <p>The Amble app icon and visual design are © Luke Sidwell, all rights reserved. The "soft hill at dusk" composition is original artwork.</p>
     <p>Emoji used in-app are courtesy of the Unicode Consortium and rendered by Apple's system font.</p>
 
+    <h2>Store badges</h2>
+    <p>Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
+
     <h2>Found a missing credit?</h2>
     <p>If we've used your work and missed crediting you, email <a href="mailto:legal@amble.fit">legal@amble.fit</a> and we'll add the credit immediately.</p>
-
-    <nav class="doc-footer">
-      <a href="/">Home</a>
-      <a href="walking-safely.html">Walking safely</a>
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
-      <a href="open-source.html">Open-source licences</a>
-    </nav>
   </div>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <defs>
+              <linearGradient id="bmsky-foot" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7a9472"/>
+                <stop offset="100%" stop-color="#5a7256"/>
+              </linearGradient>
+              <radialGradient id="bmsun-foot" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0%" stop-color="#fff5d0"/>
+                <stop offset="60%" stop-color="#f5e6a8"/>
+                <stop offset="100%" stop-color="#f5e6a8" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="bmclip-foot"><rect width="32" height="32" rx="7"/></clipPath>
+            </defs>
+            <g clip-path="url(#bmclip-foot)">
+              <rect width="32" height="32" fill="url(#bmsky-foot)"/>
+              <circle cx="22.9" cy="11.7" r="9.6" fill="url(#bmsun-foot)"/>
+              <circle cx="22.9" cy="11.7" r="2.9" fill="#f5e6a8"/>
+              <path d="M 0 22.4 Q 10.7 17.1, 20.3 20.3 Q 26.7 22.4, 32 20.3 L 32 32 L 0 32 Z" fill="#3f5b40" opacity="0.6"/>
+              <path d="M 0 25.1 Q 8 20.3, 17.1 22.4 Q 25.6 24.5, 32 22.4 L 32 32 L 0 32 Z" fill="#2d4530" opacity="0.85"/>
+              <path d="M 3.2 21.9 Q 16 17.6, 28.8 21.9" fill="none" stroke="#f5f1e8" stroke-width="0.5" stroke-linecap="round" opacity="0.6"/>
+              <circle cx="9.6" cy="24" r="0.7" fill="#f5f1e8"/>
+              <circle cx="11.7" cy="23.6" r="0.4" fill="#f5f1e8" opacity="0.5"/>
+              <circle cx="13.9" cy="23.3" r="0.4" fill="#f5f1e8" opacity="0.4"/>
+              <circle cx="16" cy="22.9" r="0.4" fill="#f5f1e8" opacity="0.3"/>
+            </g>
+          </svg>
+        </span>
+        <div>
+          <div class="footer-name">Amble</div>
+          <div class="footer-tagline">Fresh walking loops, on demand.</div>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="Site">
+        <a href="/walks/">Circular walks</a>
+        <a href="/plan.html">Plan a trip</a>
+        <a href="/pricing.html">Pricing</a>
+        <a href="/legal/walking-safely.html">Walking safely</a>
+        <a href="/legal/privacy.html">Privacy</a>
+        <a href="/legal/terms.html">Terms</a>
+        <a href="/legal/attributions.html">Credits</a>
+        <a href="mailto:support@amble.fit">Contact</a>
+      </nav>
+      <div class="footer-meta">
+        <p>© 2026 Amble.</p>
+        <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
