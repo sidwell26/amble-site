@@ -393,6 +393,9 @@
 </style>
 </head>
 <body>
+<div id="no-webgl" role="alert" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:10000;padding:12px 16px;background:var(--surface2);color:var(--text);border-top:1px solid var(--border);font:14px/1.45 var(--font-body);text-align:center">
+  <strong>The map can't load in this browser</strong>, because WebGL is switched off. In Chrome, open Settings → System, turn on “Use graphics acceleration when available” and relaunch Chrome. Or open this page in Safari or Firefox. You can still sign in.
+</div>
 
 <!-- Auth overlay -->
 <div id="auth-panel">
@@ -833,9 +836,30 @@ function addRouteLine(id, paint) {
     paint: { 'line-color': '#fffdf6', 'line-width': (paint['line-width'] || 4) + 3, 'line-opacity': paint['line-opacity'] ?? 1 } });
   map.addLayer({ id, type: 'line', source: id, layout, paint });
 }
-const map = new maplibregl.Map({ container: 'map', style: MAP_STYLE, center: [-1.8, 53.5], zoom: 6 });
-map.addControl(new maplibregl.NavigationControl(), 'top-right');
-map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'top-right');
+// The map needs WebGL. Where the browser has it switched off (Chrome with
+// graphics acceleration off, some managed computers), creating the map
+// throws, and that used to stop this whole script: sign-in then completed
+// on Supabase's side but the page never noticed, with no message. Now the
+// map is replaced by a stand-in that accepts every call and does nothing,
+// so the rest of the page still runs, and a notice says how to fix it.
+function createMap() {
+  try {
+    const m = new maplibregl.Map({ container: 'map', style: MAP_STYLE, center: [-1.8, 53.5], zoom: 6 });
+    m.addControl(new maplibregl.NavigationControl(), 'top-right');
+    m.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'top-right');
+    return m;
+  } catch (e) {
+    console.warn('[map] could not start:', e);
+    document.getElementById('no-webgl').style.display = 'block';
+    // Not a promise (an await on it would never settle), and 0 in sums.
+    const inert = new Proxy(function () {}, {
+      get: (_, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => 0 : inert),
+      apply: () => inert,
+    });
+    return inert;
+  }
+}
+const map = createMap();
 
 let startMarker = null, finishMarker = null;
 const dayEndMarkers = [], stopMarkers = [];
