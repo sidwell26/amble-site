@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amble</title>
+  <!-- GitHub Pages serves this page for any address it has no file for.
+       amble.fit/r/{code} is a route shared from the app (Pro); anything
+       else is an ordinary "not found". -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    @font-face { font-family: 'Newsreader'; font-weight: 600; font-display: swap; src: url('/fonts/Newsreader-SemiBold.woff') format('woff'); }
+    @font-face { font-family: 'Newsreader'; font-weight: 700; font-display: swap; src: url('/fonts/Newsreader-Bold.woff') format('woff'); }
+    :root {
+      --bg: #f5f1e8; --surface: #fafaf7; --surface2: #ede7d9; --border: #e3dccc;
+      --accent: #2d4530; --on-accent: #f5f1e8; --text: #1a2419; --text2: #4f5a4c; --text3: #5c6357;
+      --warn-text: #92400e; --warn-tint: #f8e7cf; --warn-border: #f0d9b5;
+      --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .brand { font-family: var(--font-display); font-weight: 700; font-size: 26px; color: var(--accent); text-decoration: none; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text2); }
+    h1 { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.15; margin: 4px 0 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: 0 2px 12px rgba(31,51,34,0.08); }
+    #map { height: 380px; border-radius: 14px; overflow: hidden; margin: 14px 0; background: var(--surface2); }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stat { flex: 1; min-width: 100px; background: var(--surface2); border-radius: 12px; padding: 10px 12px; }
+    .stat-val { font-family: var(--font-display); font-weight: 700; font-size: 22px; }
+    .stat-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text3); }
+    .notice { background: var(--warn-tint); border: 1px solid var(--warn-border); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+    .notice-title { font-weight: 700; color: var(--warn-text); font-size: 14px; }
+    .notice-body { font-size: 13px; color: var(--text2); margin-top: 2px; }
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 18px; border-radius: 12px;
+      font-size: 15px; font-weight: 700; text-decoration: none; border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-outline { background: transparent; color: var(--accent); border-color: var(--border); }
+    .stores { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stores .btn { flex: 1; min-width: 180px; }
+    .muted { font-size: 13px; color: var(--text3); }
+    .foot { margin-top: 22px; font-size: 13px; color: var(--text3); }
+    .foot a, .muted a { color: var(--accent); }
+    .icon { vertical-align: -3px; flex-shrink: 0; }
+    .center { text-align: center; padding: 48px 0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/">Amble</a>
+  </div>
+
+  <!-- Shared route -->
+  <section id="shared" hidden>
+    <div class="eyebrow">A walk shared with you</div>
+    <h1 id="route-name">Loading…</h1>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="stat-val" id="stat-km">—</div><div class="stat-lbl">Distance</div></div>
+        <div class="stat"><div class="stat-val" id="stat-min">—</div><div class="stat-lbl">Walking time</div></div>
+        <div class="stat" id="stat-up-box" hidden><div class="stat-val" id="stat-up">—</div><div class="stat-lbl">Climb</div></div>
+      </div>
+      <div id="map"></div>
+      <div id="hazards"></div>
+      <div class="actions">
+        <a class="btn btn-primary" id="open-app" href="#">Open in Amble</a>
+        <button class="btn btn-outline" id="gpx" type="button">Download GPX</button>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:14px">
+      Don't have Amble yet? It's free, and plans circular walks from wherever you are.
+    </p>
+    <div class="stores" style="margin-top:10px">
+      <a class="btn btn-outline" href="https://apps.apple.com/gb/app/amble-walk-route-planner/id6769104293">Get it on the App Store</a>
+      <a class="btn btn-outline" href="https://play.google.com/store/apps/details?id=fit.amble.app">Get it on Google Play</a>
+    </div>
+    <p class="foot">
+      Routes are suggestions: check the ground, the weather and any signs as you go.
+      <a href="/legal/walking-safely.html">Walking safely</a> ·
+      Map data © OpenStreetMap contributors
+    </p>
+  </section>
+
+  <!-- Link that didn't open -->
+  <section id="missing" class="center" hidden>
+    <h1>This link didn't open</h1>
+    <p class="muted">The route may have been removed by the person who shared it, or the link is incomplete.</p>
+    <p style="margin-top:18px"><a class="btn btn-primary" href="/" style="display:inline-flex">Go to amble.fit</a></p>
+  </section>
+
+  <!-- Any other missing page -->
+  <section id="notfound" class="center" hidden>
+    <h1>Page not found</h1>
+    <p class="muted">There's nothing at this address.</p>
+    <p style="margin-top:18px"><a class="btn btn-primary" href="/" style="display:inline-flex">Go to amble.fit</a></p>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://cygimxakzteygjeureqv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_KPfqJPj4N5It7cy6y7DAZQ_8uIPQ0q8';
+// Same alphabet as the app's shortcodes (routeSharingService.ts).
+const CODE_RE = /^\/r\/([abcdefghjkmnpqrstuvwxyz23456789]{8})\/?$/;
+
+// Hazard wording from the app (walkr/src/lib/hazardCopy.ts), so a shared
+// route warns its receiver exactly as it warned the sharer.
+const HAZARDS = {
+  scramble: ['This route uses a scramble', 'Hands-on, exposed ground. Only go if you’re experienced, and not in wind, rain or cloud.'],
+  danger_area: ['This route crosses a military range', 'Check the firing times before you go, and never pass red flags or lamps.'],
+  flood: ['A flood warning covered part of this route', 'Check gov.uk/check-flooding before you go, and never walk through flood water.'],
+  rough: ['Includes a rough mountain path', 'Steep, rocky ground. Wear boots and allow extra time.'],
+  tidal: ['Part of this route floods at high tide', 'Check the tide times before you set out, and turn back in good time.'],
+  cliff: ['Part of this route runs close to a cliff edge', 'Keep to the path, well back from the edge, and keep dogs on a lead.'],
+  steep: ['This route has steep ground', 'Take it slowly, especially coming down when it’s wet.'],
+  faint: ['Part of the path may be hard to see', 'Keep an eye on the map, especially in mist.'],
+};
+
+const show = id => { document.getElementById(id).hidden = false; };
+
+function lengthLabel(m) {
+  return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.max(10, Math.round(m / 10) * 10)} m`;
+}
+
+async function fetchRoute(code) {
+  const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_shared_route`, {
+    method: 'POST', headers, body: JSON.stringify({ p_shortcode: code }),
+  });
+  if (!res.ok) return null;
+  const rows = await res.json();
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if (!row || (row.expires_at && new Date(row.expires_at) < new Date())) return null;
+  const r = row.route_data;
+  const ok = r && typeof r.name === 'string' && Array.isArray(r.coordinates) && r.coordinates.length >= 2 &&
+    r.coordinates.every(c => Number.isFinite(c?.latitude) && Number.isFinite(c?.longitude)) &&
+    typeof r.distanceMetres === 'number' && typeof r.durationMinutes === 'number';
+  if (!ok) return null;
+  // Best-effort view count.
+  fetch(`${SUPABASE_URL}/rest/v1/rpc/increment_shared_route_view`, {
+    method: 'POST', headers, body: JSON.stringify({ p_shortcode: code }),
+  }).catch(() => {});
+  return r;
+}
+
+function gpxFor(route) {
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const pts = route.coordinates.map(c => `      <trkpt lat="${c.latitude.toFixed(6)}" lon="${c.longitude.toFixed(6)}"/>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Amble (amble.fit)" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>${esc(route.name)}</name></metadata>
+  <trk>
+    <name>${esc(route.name)}</name>
+    <trkseg>
+${pts}
+    </trkseg>
+  </trk>
+</gpx>
+`;
+}
+
+function drawMap(route) {
+  // The page still works without the map (stats, GPX, Open in Amble).
+  if (typeof maplibregl === 'undefined') { document.getElementById('map').hidden = true; return; }
+  const coords = route.coordinates.map(c => [c.longitude, c.latitude]);
+  const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
+  const map = new maplibregl.Map({
+    container: 'map', style: '/map/amble-day.json', bounds, fitBoundsOptions: { padding: 40 },
+    attributionControl: { compact: true },
+  });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  // As soon as the style is in, without waiting for every tile.
+  map.once('style.load', () => {
+    map.addSource('route', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } } });
+    const layout = { 'line-cap': 'round', 'line-join': 'round' };
+    map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout, paint: { 'line-color': '#fffdf6', 'line-width': 8 } });
+    map.addLayer({ id: 'route', type: 'line', source: 'route', layout, paint: { 'line-color': '#2d4530', 'line-width': 5 } });
+    const pin = document.createElement('div');
+    pin.style.cssText = 'width:18px;height:18px;border-radius:50%;background:#2d4530;border:3px solid #fffdf6;box-shadow:0 1px 4px rgba(31,51,34,0.35)';
+    pin.title = 'Start';
+    new maplibregl.Marker({ element: pin }).setLngLat(coords[0]).addTo(map);
+  });
+}
+
+function render(route, code) {
+  document.title = `${route.name} · Amble`;
+  document.getElementById('route-name').textContent = route.name;
+  document.getElementById('stat-km').textContent = `${(route.distanceMetres / 1000).toFixed(1)} km`;
+  const mins = Math.round(route.durationMinutes);
+  document.getElementById('stat-min').textContent = mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
+  if (typeof route.ascentMetres === 'number') {
+    document.getElementById('stat-up').textContent = `${route.ascentMetres} m`;
+    document.getElementById('stat-up-box').hidden = false;
+  }
+  const hz = document.getElementById('hazards');
+  for (const h of Array.isArray(route.hazards) ? route.hazards : []) {
+    const copy = HAZARDS[h.kind];
+    if (!copy) continue;
+    const box = document.createElement('div');
+    box.className = 'notice';
+    const title = document.createElement('div');
+    title.className = 'notice-title';
+    title.textContent = copy[0];
+    const body = document.createElement('div');
+    body.className = 'notice-body';
+    const grade = h.gradePercent ? `, up to ${h.gradePercent}%` : '';
+    body.textContent = `About ${lengthLabel(h.metres)}${grade}${h.name ? ` (${h.name})` : ''}. ${copy[1]}`;
+    box.append(title, body);
+    hz.append(box);
+  }
+  document.getElementById('open-app').href = `walkr://r/${code}`;
+  document.getElementById('gpx').onclick = () => {
+    const url = URL.createObjectURL(new Blob([gpxFor(route)], { type: 'application/gpx+xml' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${route.name.replace(/[^a-z0-9 _-]/gi, '').trim().replace(/\s+/g, '-').toLowerCase() || 'amble-route'}.gpx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  drawMap(route);
+}
+
+(async () => {
+  const m = location.pathname.match(CODE_RE);
+  if (!m) { show('notfound'); return; }
+  const code = m[1];
+  show('shared');
+  let route = null;
+  try { route = await fetchRoute(code); } catch { route = null; }
+  if (!route) {
+    document.getElementById('shared').hidden = true;
+    show('missing');
+    return;
+  }
+  render(route, code);
+})();
+</script>
+</body>
+</html>
