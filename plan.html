@@ -14,25 +14,33 @@
   <meta property="og:image" content="https://amble.fit/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://amble.fit/og-image.png">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <style>
+    /* The app's look (walkr/src/lib/theme.ts): cream paper, forest green,
+       sage, Newsreader for titles. Fonts are served from amble.fit. */
+    @font-face { font-family: 'Newsreader'; font-weight: 600; font-display: swap; src: url('/fonts/Newsreader-SemiBold.woff') format('woff'); }
+    @font-face { font-family: 'Newsreader'; font-weight: 700; font-display: swap; src: url('/fonts/Newsreader-Bold.woff') format('woff'); }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #f5f5f5; }
+    html, body { height: 100%; font-family: var(--font-body); background: var(--bg); color: var(--text); }
     :root {
-      --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e; --border: #2a2a2a;
-      --accent: #a3e635; --text: #f5f5f5; --text2: #a3a3a3; --text3: #525252;
-      --red: #ef4444; --blue: #3b82f6; --purple: #a855f7;
+      --bg: #f5f1e8; --surface: #fafaf7; --surface2: #ede7d9; --border: #e3dccc;
+      --accent: #2d4530; --on-accent: #f5f1e8; --accent-dim: #dfe8cf;
+      --text: #1a2419; --text2: #4f5a4c; --text3: #5c6357;
+      --red: #b42318; --blue: #3f7f95; --purple: #6d28d9;
+      --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      --shadow: 0 2px 12px rgba(31,51,34,0.10);
     }
     .app { display: flex; flex-direction: column; height: 100vh; }
     .topbar {
       display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 52px;
       background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10;
     }
-    .topbar-brand { font-weight: 800; font-size: 18px; color: var(--accent); text-decoration: none; }
+    .topbar-brand { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--accent); text-decoration: none; }
     .topbar-title { font-size: 14px; font-weight: 600; color: var(--text2); flex: 1; }
     .topbar-auth { display: flex; align-items: center; gap: 8px; }
     .main { display: flex; flex: 1; overflow: hidden; }
@@ -45,27 +53,27 @@
     #map { flex: 1; }
     /* Auth */
     #auth-panel {
-      position: fixed; inset: 0; background: rgba(10,10,10,0.95);
+      position: fixed; inset: 0; background: var(--bg);
       display: flex; align-items: center; justify-content: center; z-index: 200;
     }
     .auth-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
       padding: 32px; width: 360px; max-width: 90vw; display: flex; flex-direction: column; gap: 14px;
     }
-    .auth-logo { font-size: 32px; font-weight: 900; color: var(--accent); text-align: center; }
+    .auth-logo { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--accent); text-align: center; }
     .auth-sub { font-size: 14px; color: var(--text2); text-align: center; line-height: 1.5; }
     .auth-err { font-size: 13px; color: var(--red); text-align: center; min-height: 18px; }
     /* Paywall card — shown instead of the planner for free-tier users */
     #paywall-panel {
-      position: fixed; inset: 0; background: rgba(10,10,10,0.97);
+      position: fixed; inset: 0; background: var(--bg);
       display: none; align-items: center; justify-content: center; z-index: 200;
     }
     .paywall-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
       padding: 32px; width: 400px; max-width: 92vw; display: flex; flex-direction: column; gap: 16px;
     }
-    .paywall-logo { font-size: 32px; font-weight: 900; color: var(--accent); text-align: center; }
-    .paywall-title { font-size: 20px; font-weight: 700; text-align: center; }
+    .paywall-logo { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--accent); text-align: center; }
+    .paywall-title { font-family: var(--font-display); font-size: 24px; font-weight: 600; text-align: center; }
     .paywall-sub { font-size: 14px; color: var(--text2); text-align: center; line-height: 1.6; }
     .paywall-features { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
     .paywall-features li { font-size: 13px; color: var(--text2); display: flex; align-items: flex-start; gap: 10px; }
@@ -78,18 +86,19 @@
     }
     /* Controls */
     label { font-size: 12px; font-weight: 600; color: var(--text2); display: block; margin-bottom: 4px; }
-    input[type=text], input[type=number] {
+    input[type=text], input[type=number], textarea {
       width: 100%; padding: 10px 12px; background: var(--surface2);
       border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; outline: none;
     }
-    input:focus { border-color: var(--accent); }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { font-family: inherit; line-height: 1.5; resize: vertical; min-height: 84px; }
     .btn {
       padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 700;
       border: none; cursor: pointer; transition: opacity 0.15s; text-align: center;
     }
     .btn:hover { opacity: 0.85; }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-accent { background: var(--accent); color: #0a0a0a; width: 100%; display: block; }
+    .btn-accent { background: var(--accent); color: var(--on-accent); width: 100%; display: block; }
     .btn-outline { background: transparent; color: var(--text2); border: 1px solid var(--border); width: 100%; display: block; }
     .btn-sm { padding: 8px 14px; font-size: 13px; }
     /* Steps */
@@ -122,8 +131,8 @@
       background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
       margin-bottom: 8px;
     }
-    .place-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; flex-shrink: 0; }
-    .dot-s { background: var(--accent); color: #0a0a0a; }
+    .place-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+    .dot-s { background: var(--accent); color: var(--on-accent); }
     .dot-f { background: var(--red); color: #fff; }
     .place-set-name { flex: 1; font-size: 13px; font-weight: 600; }
     .place-set-change { font-size: 11px; color: var(--accent); cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; }
@@ -131,7 +140,7 @@
     .stat-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .stat-box { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
     .stat-box label { margin-bottom: 4px; }
-    .stat-box input { padding: 4px 8px; font-size: 20px; font-weight: 800; }
+    .stat-box input { padding: 4px 8px; font-size: 20px; font-weight: 700; }
     .stat-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
     /* GPX import/export */
     .gpx-divider { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
@@ -195,9 +204,9 @@
     .candidate-pill:hover { border-color: var(--accent); }
     .candidate-pill.active { background: var(--accent); border-color: var(--accent); }
     .candidate-pill .cpill-label { font-size: 13px; font-weight: 700; color: var(--text); }
-    .candidate-pill.active .cpill-label { color: #0a0a0a; }
+    .candidate-pill.active .cpill-label { color: var(--on-accent); }
     .candidate-pill .cpill-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
-    .candidate-pill.active .cpill-sub { color: #0a0a0a; opacity: 0.7; }
+    .candidate-pill.active .cpill-sub { color: var(--on-accent); opacity: 0.7; }
     /* Stops */
     .stop-row {
       display: flex; align-items: center; gap: 8px; padding: 8px 10px;
@@ -217,8 +226,9 @@
       margin-bottom: 6px; cursor: pointer; transition: border-color 0.15s;
     }
     .accom-card:hover { border-color: var(--accent); }
-    .accom-card.picked { border-color: var(--accent); background: rgba(163,230,53,0.06); }
-    .accom-emoji { font-size: 20px; line-height: 1; flex-shrink: 0; }
+    .accom-card.picked { border-color: var(--accent); background: var(--accent-dim); }
+    .accom-emoji { line-height: 1; flex-shrink: 0; color: var(--purple); }
+    .icon { vertical-align: -3px; flex-shrink: 0; }
     .accom-name { font-size: 13px; font-weight: 600; color: var(--text); }
     .accom-dist { font-size: 11px; color: var(--text3); margin-top: 2px; }
     .accom-loading { font-size: 12px; color: var(--text3); padding: 8px 0; display: flex; align-items: center; gap: 6px; }
@@ -228,7 +238,7 @@
       border-bottom: 1px solid var(--border);
     }
     .day-picker-back { font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; background: none; border: none; padding: 0; }
-    .day-picker-title { flex: 1; font-size: 14px; font-weight: 700; color: var(--text); text-align: center; }
+    .day-picker-title { flex: 1; font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--text); text-align: center; }
     .day-picker-nav { font-size: 13px; color: var(--text3); font-weight: 600; }
     .alt-card {
       background: var(--surface2); border: 1.5px solid var(--border); border-radius: 10px;
@@ -246,7 +256,7 @@
     .alt-stats { display: flex; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
     .alt-stat { flex: 1; padding: 6px 4px; text-align: center; border-right: 1px solid var(--border); }
     .alt-stat:last-child { border-right: none; }
-    .alt-stat-val { font-size: 13px; font-weight: 800; color: var(--text); }
+    .alt-stat-val { font-size: 13px; font-weight: 700; color: var(--text); }
     .alt-stat-lbl { font-size: 9px; font-weight: 700; color: var(--text3); letter-spacing: 0.6px; text-transform: uppercase; }
     .alt-surface { font-size: 11px; color: var(--text3); text-align: center; margin-bottom: 6px; }
     .sparkline-wrap { width: 100%; height: 32px; position: relative; overflow: hidden; }
@@ -284,7 +294,7 @@
     .poi-chip.on { color: #fff; }
     .poi-chip-badge {
       min-width: 16px; height: 16px; border-radius: 8px; background: var(--border);
-      font-size: 9px; font-weight: 800; color: var(--text3);
+      font-size: 9px; font-weight: 700; color: var(--text3);
       display: flex; align-items: center; justify-content: center; padding: 0 3px;
     }
     .poi-chip.on .poi-chip-badge { background: rgba(255,255,255,0.3); color: #fff; }
@@ -295,42 +305,44 @@
       font-size: 12px; font-weight: 700; color: var(--text2); text-align: center;
       margin-bottom: 8px; transition: background 0.15s, color 0.15s;
     }
-    .waypoint-toggle.on { background: var(--accent); color: #0a0a0a; border-color: var(--accent); }
+    .waypoint-toggle.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     /* Pick button */
     .pick-btn {
       width: 100%; padding: 14px; background: var(--accent);
       border: none; border-radius: 8px; font-size: 14px; font-weight: 700;
-      color: #0a0a0a; cursor: pointer; margin-top: 8px;
+      color: var(--on-accent); cursor: pointer; margin-top: 8px;
     }
     .pick-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     /* Replan overlay on map */
     .replan-overlay {
-      position: absolute; inset: 0; background: rgba(10,10,10,0.65);
+      position: absolute; inset: 0; background: rgba(245,241,232,0.8);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 12px; z-index: 10; pointer-events: none;
     }
-    .replan-overlay-text { font-size: 13px; font-weight: 600; color: #fff; }
+    .replan-overlay-text { font-size: 13px; font-weight: 600; color: var(--text); }
     /* Custom waypoint pin */
     .custom-wp-pin {
       width: 28px; height: 28px; border-radius: 50%; background: var(--accent);
       border: 2.5px solid #fff; display: flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 900; color: #0a0a0a; cursor: pointer;
+      font-size: 10px; font-weight: 700; color: var(--on-accent); cursor: pointer;
       box-shadow: 0 2px 6px rgba(0,0,0,0.5);
     }
     /* Stats row */
     .stats-row { display: flex; gap: 0; margin-bottom: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .stats-cell { flex: 1; padding: 10px 8px; text-align: center; border-right: 1px solid var(--border); }
     .stats-cell:last-child { border-right: none; }
-    .stats-val { font-size: 16px; font-weight: 800; color: var(--text); }
+    .stats-val { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text); }
     .stats-lbl { font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: 0.6px; text-transform: uppercase; margin-top: 2px; }
     /* Summary card */
     .summary-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    /* Inputs on a raised card take the lighter surface, as in the app. */
+    .summary-card input, .stat-box input { background: var(--surface); }
     /* Toast */
     #toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px 20px; font-size: 14px; font-weight: 600; color: var(--text);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.6); opacity: 0; pointer-events: none;
+      box-shadow: var(--shadow); opacity: 0; pointer-events: none;
       transition: opacity 0.2s; z-index: 300; white-space: nowrap;
     }
     #toast.show { opacity: 1; }
@@ -339,7 +351,7 @@
     /* Hint overlay */
     #pick-hint {
       position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
-      background: rgba(10,10,10,0.9); color: var(--accent); padding: 8px 18px;
+      background: var(--accent); color: var(--on-accent); padding: 8px 18px;
       border-radius: 20px; font-size: 13px; font-weight: 700; pointer-events: none;
       z-index: 20; display: none; white-space: nowrap;
     }
@@ -347,7 +359,7 @@
     .map-pin {
       width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff;
       display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 900; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      font-size: 11px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
     }
     /* Sync result */
     .sync-msg { font-size: 13px; text-align: center; padding: 8px 0; min-height: 20px; }
@@ -367,17 +379,12 @@
 <style>
   .plan-safety {
     max-width: 760px; margin: 32px auto 48px; padding: 18px 20px;
-    border-top: 1px solid rgba(0,0,0,.12);
-    font-size: 14px; line-height: 1.55; color: #444;
+    border-top: 1px solid var(--border);
+    font-size: 14px; line-height: 1.55; color: var(--text2);
   }
   .plan-safety p { margin: 0 0 10px; }
-  .plan-safety-links { font-size: 13px; color: #666; }
-  .plan-safety a { color: #5a7256; }
-  @media (prefers-color-scheme: dark) {
-    .plan-safety { border-top-color: rgba(255,255,255,.15); color: #bbb; }
-    .plan-safety-links { color: #999; }
-    .plan-safety a { color: #9db996; }
-  }
+  .plan-safety-links { font-size: 13px; color: var(--text3); }
+  .plan-safety a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -610,10 +617,10 @@
           <!-- POI filters -->
           <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px">Show on map</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="wp-poi-chips">
-            <div class="poi-chip" id="wp-chip-landmark" onclick="toggleWpPoi('landmark')">🏛 Landmarks</div>
-            <div class="poi-chip" id="wp-chip-water" onclick="toggleWpPoi('water')">💧 Water</div>
-            <div class="poi-chip" id="wp-chip-shop" onclick="toggleWpPoi('shop')">🛒 Food</div>
-            <div class="poi-chip" id="wp-chip-camp" onclick="toggleWpPoi('camp')">⛺ Stay</div>
+            <div class="poi-chip" id="wp-chip-landmark" onclick="toggleWpPoi('landmark')"><span data-icon="landmark" data-size="13"></span> Landmarks</div>
+            <div class="poi-chip" id="wp-chip-water" onclick="toggleWpPoi('water')"><span data-icon="water" data-size="13"></span> Water</div>
+            <div class="poi-chip" id="wp-chip-shop" onclick="toggleWpPoi('shop')"><span data-icon="shop" data-size="13"></span> Food</div>
+            <div class="poi-chip" id="wp-chip-camp" onclick="toggleWpPoi('camp')"><span data-icon="tent" data-size="13"></span> Stay</div>
           </div>
           <!-- Waypoint list for active day -->
           <div id="wp-day-waypoints" style="margin-bottom:10px;display:flex;flex-direction:column;gap:4px">
@@ -654,11 +661,17 @@
       <div class="sidebar-section" id="p4" style="display:none">
         <div class="section-title">4 — Sync to phone</div>
         <div class="summary-card">
-          <div style="font-size:14px;font-weight:700;margin-bottom:4px" id="sum-name">—</div>
-          <div style="font-size:12px;color:var(--text2)" id="sum-stats">—</div>
+          <label for="sum-name">Trip name</label>
+          <input type="text" id="sum-name" placeholder="My trip" oninput="onTripNameInput(this.value)">
+          <div style="font-size:12px;color:var(--text2);margin-top:8px" id="sum-stats">—</div>
         </div>
         <div id="day-summary-list" style="margin-bottom:12px"></div>
-        <button class="btn btn-accent" id="sync-btn" onclick="syncToPhone()">☁ Sync to Amble on my phone</button>
+        <!-- Same as the trip screen in the app; syncs with the trip. -->
+        <div style="margin-bottom:12px">
+          <label for="trip-notes">Notes</label>
+          <textarea id="trip-notes" placeholder="Packing list, transport, terrain warnings…" oninput="trip.notes = this.value"></textarea>
+        </div>
+        <button class="btn btn-accent" id="sync-btn" onclick="syncToPhone()"><span data-icon="cloudUpload"></span> Sync to Amble on my phone</button>
         <div class="sync-msg" id="sync-msg"></div>
         <p style="font-size:11px;color:var(--text3);text-align:center;line-height:1.5;margin-top:6px">
           On your phone: open Amble → Multi-day → pull to refresh. The trip will be ready to walk straight away.
@@ -692,7 +705,7 @@
         background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,0.4);
         font-size:18px;display:flex;align-items:center;justify-content:center;
         color:var(--text2);transition:background 0.15s;
-      ">🏔</button>
+      "><span data-icon="mountain" data-size="18"></span></button>
     </div>
   </div>
 </div>
@@ -700,17 +713,35 @@
 <div id="toast"></div>
 
 <script>
+// Icons from the app (walkr/src/components/ui/icons.generated.ts: Lucide,
+// ISC licence). The app doesn't use emoji as icons, so neither does this.
+const ICONS = {"tent":[["path",{"d":"M3.5 21 14 3"}],["path",{"d":"M20.5 21 10 3"}],["path",{"d":"M15.5 21 12 15l-3.5 6"}],["path",{"d":"M2 21h20"}]],"bed":[["path",{"d":"M2 4v16"}],["path",{"d":"M2 8h18a2 2 0 0 1 2 2v10"}],["path",{"d":"M2 17h20"}],["path",{"d":"M6 8v9"}]],"home":[["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],"mountain":[["path",{"d":"M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"}]],"trees":[["path",{"d":"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0"}],["path",{"d":"M7 16v6"}],["path",{"d":"M13 19v3"}],["path",{"d":"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"}]],"tree":[["path",{"d":"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7z"}],["path",{"d":"M12 22v-3"}]],"leaf":[["path",{"d":"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"}],["path",{"d":"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"}]],"waves":[["path",{"d":"M2 12q2.5 2 5 0t5 0 5 0 5 0"}],["path",{"d":"M2 19q2.5 2 5 0t5 0 5 0 5 0"}],["path",{"d":"M2 5q2.5 2 5 0t5 0 5 0 5 0"}]],"water":[["path",{"d":"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"}]],"shop":[["path",{"d":"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"}],["path",{"d":"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"}],["circle",{"cx":"18","cy":"20","r":"2"}],["circle",{"cx":"8","cy":"20","r":"2"}]],"landmark":[["path",{"d":"M10 18v-7"}],["path",{"d":"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"}],["path",{"d":"M14 18v-7"}],["path",{"d":"M18 18v-7"}],["path",{"d":"M3 22h18"}],["path",{"d":"M6 18v-7"}]],"pin":[["path",{"d":"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"}],["circle",{"cx":"12","cy":"10","r":"3"}]],"mapPinned":[["path",{"d":"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"}],["path",{"d":"M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197"}],["circle",{"cx":"12","cy":"8","r":"2"}]],"compass":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"}]],"warning":[["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]],"cloudUpload":[["path",{"d":"M12 13v8"}],["path",{"d":"M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"}],["path",{"d":"m9 16 3-3 3 3"}]]};
+function icon(name, size = 16, color = 'currentColor') {
+  const inner = (ICONS[name] || []).map(([tag, attrs]) =>
+    `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('');
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+// Turns a marker element into a round pin with an icon, like the app's.
+function styleIconMarker(el, name, bg, size = 26) {
+  el.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;background:${bg};border:2px solid #fff;box-shadow:0 1px 4px rgba(31,51,34,0.35);display:flex;align-items:center;justify-content:center;cursor:pointer`;
+  el.innerHTML = icon(name, Math.round(size * 0.55), '#fff');
+}
+document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon, Number(el.dataset.size) || 15); });
 const SUPABASE_URL  = 'https://cygimxakzteygjeureqv.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_KPfqJPj4N5It7cy6y7DAZQ_8uIPQ0q8';
 const BROUTER_URL   = 'https://routing.amble.fit/brouter';
 const BROUTER_PUBLIC_URL = 'https://brouter.de/brouter';
-const MAP_STYLE     = 'https://tiles.openfreemap.org/styles/liberty';
+// The app's map (walkr/assets/map/amble-day.json): OpenFreeMap recoloured to
+// the brand palette. Tiles, glyphs and sprites still come from OpenFreeMap.
+const MAP_STYLE     = '/map/amble-day.json';
 // OpenTopoData (matches the app's elevationService.ts). Replaced
 // api.open-elevation.com, which is frequently slow or down and was a
 // major source of the multi-day planner feeling frozen — a hung
 // elevation call with no timeout blocked the whole flow.
 const OPENTOPO_URL = 'https://api.opentopodata.org/v1/srtm30m';
-const DAY_COLORS    = ['#a3e635','#3b82f6','#f59e0b','#a855f7','#ec4899','#14b8a6','#f87171','#22c55e','#06b6d4','#fb923c','#84cc16','#e11d48','#7c3aed','#0ea5e9'];
+// The app's day colours (walkr/src/lib/mapStyle.ts DAY_COLOURS), twice over
+// so all 14 days have one.
+const DAY_COLORS    = ['#2d4530','#3f7f95','#b45309','#6d28d9','#be185d','#0f766e','#4d7c0f','#2d4530','#3f7f95','#b45309','#6d28d9','#be185d','#0f766e','#4d7c0f'];
 
 // Overpass mirrors, tried in order — mirrors the app's overpassClient.ts.
 // The web planner previously hit a SINGLE hardcoded endpoint with no
@@ -789,6 +820,14 @@ function newTripObj() {
 }
 
 // ── Map ───────────────────────────────────────────────────────────────────────
+// Route lines sit on a pale casing, as in the app, so they read on the cream
+// map. The casing shares the line's source, so setData moves both.
+function addRouteLine(id, paint) {
+  const layout = { 'line-cap': 'round', 'line-join': 'round' };
+  map.addLayer({ id: `${id}-casing`, type: 'line', source: id, layout,
+    paint: { 'line-color': '#fffdf6', 'line-width': (paint['line-width'] || 4) + 3, 'line-opacity': paint['line-opacity'] ?? 1 } });
+  map.addLayer({ id, type: 'line', source: id, layout, paint });
+}
 const map = new maplibregl.Map({ container: 'map', style: MAP_STYLE, center: [-1.8, 53.5], zoom: 6 });
 map.addControl(new maplibregl.NavigationControl(), 'top-right');
 map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'top-right');
@@ -799,15 +838,11 @@ const dayEndMarkers = [], stopMarkers = [];
 map.on('load', () => {
   for (let i = 0; i < 14; i++) {
     map.addSource(`seg${i}`, { type: 'geojson', data: emptyGJ() });
-    map.addLayer({ id: `seg${i}`, type: 'line', source: `seg${i}`,
-      paint: { 'line-color': DAY_COLORS[i], 'line-width': 5, 'line-opacity': 0.9 },
-      layout: { 'line-cap': 'round', 'line-join': 'round' } });
+    addRouteLine(`seg${i}`, { 'line-color': DAY_COLORS[i], 'line-width': 5, 'line-opacity': 0.9 });
   }
   // Custom route layer
   map.addSource('custom-route', { type: 'geojson', data: emptyGJ() });
-  map.addLayer({ id: 'custom-route', type: 'line', source: 'custom-route',
-    paint: { 'line-color': '#f59e0b', 'line-width': 4, 'line-opacity': 0.95 },
-    layout: { 'line-cap': 'round', 'line-join': 'round' } });
+  addRouteLine('custom-route', { 'line-color': '#b45309', 'line-width': 4, 'line-opacity': 0.95 });
 });
 
 map.on('click', e => {
@@ -1017,7 +1052,7 @@ function onPlaceInput(which) {
 
 function onPlaceFocus(which) {
   const hint = document.getElementById('pick-hint');
-  hint.textContent = which === 'start' ? '🟢 Or click the map to set start' : '🔴 Or click the map to set finish';
+  hint.textContent = which === 'start' ? 'Or click the map to set start' : 'Or click the map to set finish';
   hint.style.display = 'block';
   pickingMode = which;
 }
@@ -1070,13 +1105,13 @@ function setPlace(which, coord, label) {
     trip.start = coord; trip.startLabel = label;
     if (trip.isLoop) { trip.finish = coord; trip.finishLabel = label; updateFinishDisplay(); }
     if (startMarker) startMarker.remove();
-    startMarker = new maplibregl.Marker({ element: makePin('S', '#a3e635') })
+    startMarker = new maplibregl.Marker({ element: makePin('S', '#2d4530', '#f5f1e8') })
       .setLngLat([coord.longitude, coord.latitude]).addTo(map);
     map.flyTo({ center: [coord.longitude, coord.latitude], zoom: Math.max(map.getZoom(), 10) });
   } else {
     trip.finish = coord; trip.finishLabel = label;
     if (finishMarker) finishMarker.remove();
-    finishMarker = new maplibregl.Marker({ element: makePin('F', '#ef4444', '#fff') })
+    finishMarker = new maplibregl.Marker({ element: makePin('F', '#b42318', '#fff') })
       .setLngLat([coord.longitude, coord.latitude]).addTo(map);
     map.flyTo({ center: [coord.longitude, coord.latitude], zoom: Math.max(map.getZoom(), 10) });
   }
@@ -1945,7 +1980,7 @@ async function generateSkeleton() {
     fitMap(candidates[0].skeleton.coordinates);
     goToStep(2);
   } catch (e) {
-    document.getElementById('gen-err').textContent = '⚠ ' + (e.message || 'Route generation failed');
+    document.getElementById('gen-err').textContent = e.message || 'Route generation failed';
     toast(e.message || 'Route generation failed', 'red');
   }
   setLoading('gen-btn', false);
@@ -2039,7 +2074,7 @@ function placeDayEndMarkers() {
     const coord = de.kind === 'pinned' ? de.coord : coordinates[de.index];
     if (!coord) return;
     const color = DAY_COLORS[i % DAY_COLORS.length];
-    const el = makePin(String(i + 1), '#141414', color);
+    const el = makePin(String(i + 1), color, '#fff');
     el.style.border = `3px solid ${color}`;
     el.style.cursor = 'grab';
     const m = new maplibregl.Marker({ element: el, draggable: true })
@@ -2068,7 +2103,7 @@ function placeDayEndMarkers() {
   });
 }
 
-function makePin(text, bg, fg = '#0a0a0a') {
+function makePin(text, bg, fg = '#fff') {
   const el = document.createElement('div');
   el.className = 'map-pin';
   el.style.background = bg;
@@ -2102,7 +2137,7 @@ function renderDayList() {
       <div class="day-dot" style="background:${color}"></div>
       <div style="flex:1">
         <div class="day-label">Day ${i+1}</div>
-        ${stop ? `<div class="day-stop">🏨 ${escapeHtml(stop.name)}</div>` : ''}
+        ${stop ? `<div class="day-stop">${icon('bed', 12)} ${escapeHtml(stop.name)}</div>` : ''}
       </div>
       <div class="day-km">${km} km</div>
     </div>`;
@@ -2200,7 +2235,7 @@ function showStopSearch() {
   document.getElementById('stop-input').focus();
   pickingMode = 'stop';
   const hint = document.getElementById('pick-hint');
-  hint.textContent = '🏨 Or click the map to pin a stop';
+  hint.textContent = 'Or click the map to pin a stop';
   hint.style.display = 'block';
 }
 
@@ -2288,11 +2323,11 @@ async function placeStop(coord, dayIdx, name) {
   trip.preBookedStops.push({ id, coord, name, dayIndex: dayIdx });
   trip.updatedAt = new Date().toISOString();
   const el = document.createElement('div');
-  el.textContent = '🏨'; el.style.cssText = 'font-size:22px;cursor:pointer';
+  styleIconMarker(el, 'bed', '#6d28d9', 26);
   const m = new maplibregl.Marker({ element: el }).setLngLat([coord.longitude, coord.latitude]).addTo(map);
   stopMarkers.push({ id, marker: m });
   renderStopList(); renderDayList();
-  toast(`📍 ${name}`, 'green');
+  toast(name, 'green');
 }
 
 function renderStopList() {
@@ -2302,7 +2337,7 @@ function renderStopList() {
   }
   list.innerHTML = trip.preBookedStops.map(s =>
     `<div class="stop-row">
-      <span class="stop-row-name">🏨 ${escapeHtml(s.name)}</span>
+      <span class="stop-row-name">${icon('bed', 13)} ${escapeHtml(s.name)}</span>
       <span class="stop-row-day">after Day ${s.dayIndex + 1}</span>
       <button class="btn btn-outline btn-sm" style="padding:4px 8px;flex-shrink:0" onclick="removeStop('${s.id}')">✕</button>
     </div>`
@@ -2317,8 +2352,14 @@ function removeStop(id) {
 }
 
 // ── Summary & sync ────────────────────────────────────────────────────────────
+function onTripNameInput(value) {
+  trip.name = value.trim() || 'My trip';
+  document.getElementById('trip-name').value = value;
+}
+
 function renderSummary() {
-  document.getElementById('sum-name').textContent = trip.name || 'Unnamed trip';
+  document.getElementById('sum-name').value = trip.name || '';
+  document.getElementById('trip-notes').value = trip.notes || '';
   const totalKm = trip.masterRoute
     ? (trip.masterRoute.distanceMetres / 1000).toFixed(1)
     : trip.skeleton ? (trip.skeleton.distanceMetres / 1000).toFixed(1) : '?';
@@ -2334,7 +2375,7 @@ function renderSummary() {
     listEl.innerHTML = trip.days.map((d, i) => {
       const km = d.route ? (d.route.distanceMetres/1000).toFixed(1) : '?';
       const color = DAY_COLORS[i % DAY_COLORS.length];
-      const sleep = d.accommodation ? `🏨 ${escapeHtml(d.accommodation.name)}` : '';
+      const sleep = d.accommodation ? `${icon('bed', 12)} ${escapeHtml(d.accommodation.name)}` : '';
       return `<div class="day-row" style="margin-bottom:4px">
         <div class="day-dot" style="background:${color}"></div>
         <div style="flex:1">
@@ -2602,7 +2643,7 @@ async function onGpxFileSelected(e) {
   const parsed = parseGpxText(gpxText, filename);
   if (!parsed.ok) {
     toast(parsed.error, 'red');
-    document.getElementById('gen-err').textContent = '⚠ ' + parsed.error;
+    document.getElementById('gen-err').textContent = parsed.error;
     return;
   }
 
@@ -2626,10 +2667,10 @@ async function onGpxFileSelected(e) {
 
   // Place start/finish markers
   if (startMarker) startMarker.remove();
-  startMarker = new maplibregl.Marker({ element: makePin('S', '#a3e635') })
+  startMarker = new maplibregl.Marker({ element: makePin('S', '#2d4530', '#f5f1e8') })
     .setLngLat([coordinates[0].longitude, coordinates[0].latitude]).addTo(map);
   if (finishMarker) finishMarker.remove();
-  finishMarker = new maplibregl.Marker({ element: makePin('F', '#ef4444', '#fff') })
+  finishMarker = new maplibregl.Marker({ element: makePin('F', '#b42318', '#fff') })
     .setLngLat([coordinates[coordinates.length-1].longitude, coordinates[coordinates.length-1].latitude]).addTo(map);
 
   // Update the "set" pills
@@ -3168,7 +3209,7 @@ function addSleepSegmentHighlight(nightIdx) {
   });
   map.addLayer({
     id: LYR, type: 'line', source: SRC,
-    paint: { 'line-color': '#7c3aed', 'line-width': 4, 'line-opacity': 0.85 },
+    paint: { 'line-color': '#6d28d9', 'line-width': 4, 'line-opacity': 0.85 },
     layout: { 'line-cap': 'round', 'line-join': 'round' },
   });
   sleepSegmentIds.push({ SRC, LYR });
@@ -3198,25 +3239,25 @@ const OVERPASS_CAMP_TAGS = [
   ['amenity','shelter'],   // open-sided shelters / lean-tos / basic bothies
 ];
 
-const ACCOM_EMOJI = {
-  camp_site: '⛺',
-  caravan_site: '🚐',
-  hostel: '🛏',
-  alpine_hut: '🏔',
-  wilderness_hut: '🪵',
-  guest_house: '🏡',
-  hotel: '🏨',
-  chalet: '🏡',
-  motel: '🏨',
-  shelter: '🛖',
+const ACCOM_ICON = {
+  camp_site: 'tent',
+  caravan_site: 'tent',
+  hostel: 'bed',
+  alpine_hut: 'mountain',
+  wilderness_hut: 'home',
+  guest_house: 'home',
+  hotel: 'bed',
+  chalet: 'home',
+  motel: 'bed',
+  shelter: 'home',
 };
 
 const GREENERY_TAG_DISPLAY = {
-  forest:        { emoji: '🌲', label: 'Forest' },
-  moorland:      { emoji: '🌿', label: 'Moorland' },
-  national_park: { emoji: '🏔', label: 'National Park' },
-  coastal:       { emoji: '🏖', label: 'Coastal' },
-  park:          { emoji: '🌳', label: 'Greenery' },
+  forest:        { icon: 'trees', label: 'Forest' },
+  moorland:      { icon: 'leaf', label: 'Moorland' },
+  national_park: { icon: 'mountain', label: 'National Park' },
+  coastal:       { icon: 'waves', label: 'Coastal' },
+  park:          { icon: 'tree', label: 'Greenery' },
 };
 
 // Fetch nearby greenery polygons (parks, forests, moorland, beaches) for
@@ -3298,7 +3339,7 @@ out center 20;`;
     const eLat = e.lat ?? e.center?.lat, eLon = e.lon ?? e.center?.lon;
     if (!eLat || !eLon) return null;
     const distM = Math.round(haversine({ latitude: lat, longitude: lon }, { latitude: eLat, longitude: eLon }));
-    return { id: String(e.id), coord: { latitude: eLat, longitude: eLon }, name, emoji: ACCOM_EMOJI[kind] || '🏨', distM };
+    return { id: String(e.id), coord: { latitude: eLat, longitude: eLon }, name, icon: ACCOM_ICON[kind] || 'bed', distM };
   }).filter(Boolean).sort((a, b) => a.distM - b.distM).slice(0, 12);
 }
 
@@ -3416,12 +3457,12 @@ function showSleepConfirm(dayIdx, poiIdx) {
     .setLngLat([poi.coord.longitude, poi.coord.latitude])
     .setHTML(`
       <div style="font-family:-apple-system,sans-serif;padding:2px">
-        <div style="font-size:20px;text-align:center;margin-bottom:4px">${poi.emoji || '🏨'}</div>
-        <div style="font-weight:700;font-size:13px;color:#f5f5f5;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">${escapeHtml(poi.name)}</div>
-        <div style="font-size:11px;color:#a3a3a3;margin-bottom:8px">${escapeHtml(poi.kind || '')} · ${distStr}</div>
+        <div style="text-align:center;margin-bottom:4px;color:var(--purple)">${icon(poi.icon || 'bed', 22)}</div>
+        <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">${escapeHtml(poi.name)}</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:8px">${escapeHtml(poi.kind || '')} · ${distStr}</div>
         <div style="display:flex;gap:6px">
-          <button onclick="closeSleepConfirm()" style="flex:1;padding:6px 0;background:#1e1e1e;border:1px solid #2a2a2a;border-radius:6px;color:#a3a3a3;font-size:12px;cursor:pointer">✕ Cancel</button>
-          <button onclick="confirmSleepPick(${dayIdx},${poiIdx})" style="flex:2;padding:6px 0;background:#a3e635;border:none;border-radius:6px;color:#0a0a0a;font-size:12px;font-weight:700;cursor:pointer">Sleep here</button>
+          <button onclick="closeSleepConfirm()" style="flex:1;padding:6px 0;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:12px;cursor:pointer">✕ Cancel</button>
+          <button onclick="confirmSleepPick(${dayIdx},${poiIdx})" style="flex:2;padding:6px 0;background:var(--accent);border:none;border-radius:6px;color:var(--on-accent);font-size:12px;font-weight:700;cursor:pointer">Sleep here</button>
         </div>
       </div>
     `)
@@ -3451,8 +3492,8 @@ function placeAllAccomMarkers(i) {
     const isPicked = pick && pick !== 'skip' && pick.id === p.id;
     if (isPicked) return; // picked one is handled by sleepMarkers[i]
     const el = document.createElement('div');
-    el.style.cssText = 'font-size:18px;cursor:pointer;opacity:0.65;line-height:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4))';
-    el.textContent = p.emoji || '🏨';
+    styleIconMarker(el, p.icon || 'bed', '#6d28d9', 22);
+    el.style.opacity = '0.7';
     el.title = p.name;
     // Show confirmation popup first — don't commit on single click.
     el.addEventListener('click', (e) => { e.stopPropagation(); showSleepConfirm(i, j); });
@@ -3481,9 +3522,9 @@ function renderSleepNight(i, coord, parks) {
       const msg = nearest?.name
         ? `This night is near ${escapeHtml(nearest.name)} — natural stop.`
         : `Natural area nearby — good wild camping territory.`;
-      greenEl.innerHTML = `<div style="background:rgba(34,197,94,0.10);border:1px solid rgba(34,197,94,0.4);border-radius:6px;padding:8px 10px;margin-bottom:8px">
-        <div style="font-size:11px;font-weight:700;color:#16a34a;letter-spacing:1px">${d.emoji} ${d.label.toUpperCase()}</div>
-        <div style="font-size:12px;color:#4b5563;margin-top:2px">${msg}</div>
+      greenEl.innerHTML = `<div style="background:var(--accent-dim);border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px">${icon(d.icon, 12)} ${d.label.toUpperCase()}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">${msg}</div>
       </div>`;
     } else {
       greenEl.innerHTML = '';
@@ -3497,10 +3538,10 @@ function renderSleepNight(i, coord, parks) {
     html += pois.map((p, j) => {
       const gd = p.greenTag ? (GREENERY_TAG_DISPLAY[p.greenTag] || null) : null;
       const badge = gd
-        ? `<span style="font-size:10px;font-weight:700;color:#16a34a;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.4);border-radius:6px;padding:1px 5px;align-self:center">${gd.emoji} ${gd.label}</span>`
+        ? `<span style="font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-dim);border:1px solid var(--border);border-radius:6px;padding:1px 5px;align-self:center">${icon(gd.icon, 11)} ${gd.label}</span>`
         : '';
       return `<div class="accom-card${pick && pick.id === p.id ? ' picked' : ''}" onclick="pickSleepByIdx(${i}, ${j})">
-        <div class="accom-emoji">${p.emoji}</div>
+        <div class="accom-emoji">${icon(p.icon || 'bed', 20)}</div>
         <div style="flex:1">
           <div class="accom-name">${escapeHtml(p.name)}</div>
           <div class="accom-dist">${p.distM < 1000 ? p.distM + 'm away' : (p.distM/1000).toFixed(1) + 'km away'}</div>
@@ -3512,7 +3553,7 @@ function renderSleepNight(i, coord, parks) {
   }
   // Wild-camp + explicit skip option
   html += `<div class="accom-card${pick === 'skip' ? ' picked' : ''}" onclick="pickSleep(${i}, 'skip')">
-    <div class="accom-emoji">⛺</div>
+    <div class="accom-emoji">${icon('tent', 20)}</div>
     <div style="flex:1">
       <div class="accom-name">Wild camp here</div>
       <div class="accom-dist">Mark the day-end point; no booked accommodation</div>
@@ -3523,8 +3564,8 @@ function renderSleepNight(i, coord, parks) {
     Skip Night ${i + 1} — leave as free cut
   </button>
   <div style="background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.35);border-radius:6px;padding:8px 10px;margin-top:4px">
-    <div style="font-size:10px;font-weight:700;color:#b45309;letter-spacing:1px">⚠️ KNOW THE LAW</div>
-    <div style="font-size:11px;color:#78716c;margin-top:3px;line-height:1.4">
+    <div style="font-size:10px;font-weight:700;color:#b45309;letter-spacing:1px">${icon('warning', 11)} KNOW THE LAW</div>
+    <div style="font-size:11px;color:var(--text2);margin-top:3px;line-height:1.4">
       Wild camping in England &amp; Wales requires landowner permission. Scotland's Outdoor Access Code permits it responsibly in most places. Dartmoor allows it by-law. Always verify before pitching — Amble shows possible stopping points only.
     </div>
   </div>`;
@@ -3569,10 +3610,9 @@ function pickSleep(dayIdx, poi) {
     if (dayEndMarkers[dayIdx]) {
       dayEndMarkers[dayIdx].setLngLat([poi.coord.longitude, poi.coord.latitude]);
     }
-    // Place a large emoji marker for the selected accommodation
+    // A large marker for the selected accommodation
     const el = document.createElement('div');
-    el.style.cssText = 'font-size:28px;cursor:pointer;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.6));line-height:1';
-    el.textContent = poi.emoji || '🏨';
+    styleIconMarker(el, poi.icon || 'bed', '#6d28d9', 32);
     el.title = poi.name;
     const m = new maplibregl.Marker({ element: el, anchor: 'bottom' })
       .setLngLat([poi.coord.longitude, poi.coord.latitude]).addTo(map);
@@ -3588,16 +3628,16 @@ function pickSleep(dayIdx, poi) {
 
 // ── Per-day route picker (Step 3) ─────────────────────────────────────────────
 const FLAVOUR_COLORS = {
-  direct: '#3b82f6', // blue   — Direct
-  paths:  '#a3e635', // green  — Paths
-  scenic: '#a855f7', // purple — Scenic
-  custom: '#a855f7', // purple — Custom (user waypoints, same colour)
+  direct: '#3f7f95', // water blue — Direct (as in the app)
+  paths:  '#2d4530', // forest     — Paths
+  scenic: '#6d28d9', // purple     — Scenic
+  custom: '#6d28d9', // purple     — Custom (user waypoints, same colour)
 };
 const FLAVOUR_LABELS = {
   direct: 'Direct', paths: 'Paths', scenic: 'Scenic', custom: 'Custom',
 };
 const FLAVOUR_ICONS = {
-  direct: '🧭', paths: '🌿', scenic: '🌲', custom: '📍',
+  direct: 'compass', paths: 'leaf', scenic: 'trees', custom: 'pin',
 };
 const ALL_FLAVOURS = ['direct', 'paths', 'scenic', 'custom'];
 const DETOUR_FRACTION_SCENIC = 0.35;
@@ -3755,7 +3795,7 @@ async function renderDayPicker(dayIdx) {
 
     renderDayPickerBody(alts, dayIdx);
   } catch(e) {
-    body.innerHTML = `<p style="color:var(--red);font-size:13px">⚠ ${escapeHtml(e.message || 'Route generation failed')}</p>
+    body.innerHTML = `<p style="color:var(--red);font-size:13px">${escapeHtml(e.message || 'Route generation failed')}</p>
       <button class="btn btn-outline btn-sm" onclick="renderDayPicker(${dayIdx})" style="margin-top:8px;width:100%">Retry</button>`;
   }
 }
@@ -3778,7 +3818,7 @@ function renderDayPickerBody(alts, dayIdx) {
         html += `<div class="alt-card" style="--alt-color:${FLAVOUR_COLORS[flavour]};opacity:0.4;pointer-events:none">
           <div class="alt-header">
             <div class="alt-dot" style="background:${FLAVOUR_COLORS[flavour]}"></div>
-            <div class="alt-label">${FLAVOUR_ICONS[flavour]} ${FLAVOUR_LABELS[flavour]}</div>
+            <div class="alt-label">${icon(FLAVOUR_ICONS[flavour], 14)} ${FLAVOUR_LABELS[flavour]}</div>
             <div class="alt-feel-badge" style="margin-left:auto">Couldn't route here</div>
           </div>
         </div>`;
@@ -3791,7 +3831,7 @@ function renderDayPickerBody(alts, dayIdx) {
       html += `<div class="alt-card" id="altcard-custom" style="--alt-color:${FLAVOUR_COLORS.custom};opacity:0.6">
         <div class="alt-header">
           <div class="alt-dot" style="background:${FLAVOUR_COLORS.custom}"></div>
-          <div class="alt-label">📍 Custom</div>
+          <div class="alt-label">${icon('pin', 14)} Custom</div>
           <div class="alt-feel-badge" style="margin-left:auto">Planning…</div>
         </div>
       </div>`;
@@ -3807,7 +3847,7 @@ function renderDayPickerBody(alts, dayIdx) {
         style="--alt-color:${color}" onclick="selectAlt('${flavour}')">
       <div class="alt-header">
         <div class="alt-dot" style="background:${color}"></div>
-        <div class="alt-label">${FLAVOUR_ICONS[flavour]} ${FLAVOUR_LABELS[flavour]}</div>
+        <div class="alt-label">${icon(FLAVOUR_ICONS[flavour], 14)} ${FLAVOUR_LABELS[flavour]}</div>
         ${feel ? `<div class="alt-feel-badge">${feel}</div>` : ''}
       </div>
       <div class="alt-stats">
@@ -3864,19 +3904,19 @@ function renderDayPickerBody(alts, dayIdx) {
   // even if renderDayPickerBody is called after fetchDayPois has already resolved.
   html += `<div class="poi-chip-row" id="poi-chips">
     <div class="poi-chip${poiVisible.water ? ' on' : ''}" id="chip-water"
-        style="${poiVisible.water ? 'background:#3b82f6;border-color:#3b82f6' : ''}"
+        style="${poiVisible.water ? 'background:#3f7f95;border-color:#3f7f95' : ''}"
         onclick="togglePoi('water')">
-      💧 <span>Water</span><span class="poi-chip-badge" id="badge-water">${poiData.water.length || '…'}</span>
+      ${icon('water', 13)} <span>Water</span><span class="poi-chip-badge" id="badge-water">${poiData.water.length || '…'}</span>
     </div>
     <div class="poi-chip${poiVisible.shop ? ' on' : ''}" id="chip-shop"
-        style="${poiVisible.shop ? 'background:#f59e0b;border-color:#f59e0b' : ''}"
+        style="${poiVisible.shop ? 'background:#b45309;border-color:#b45309' : ''}"
         onclick="togglePoi('shop')">
-      🛒 <span>Shop</span><span class="poi-chip-badge" id="badge-shop">${poiData.shop.length || '…'}</span>
+      ${icon('shop', 13)} <span>Shop</span><span class="poi-chip-badge" id="badge-shop">${poiData.shop.length || '…'}</span>
     </div>
     <div class="poi-chip${poiVisible.landmark ? ' on' : ''}" id="chip-landmark"
-        style="${poiVisible.landmark ? 'background:#a855f7;border-color:#a855f7' : ''}"
+        style="${poiVisible.landmark ? 'background:#0f766e;border-color:#0f766e' : ''}"
         onclick="togglePoi('landmark')">
-      🏛 <span>Sights</span><span class="poi-chip-badge" id="badge-landmark">${poiData.landmark.length || '…'}</span>
+      ${icon('landmark', 13)} <span>Sights</span><span class="poi-chip-badge" id="badge-landmark">${poiData.landmark.length || '…'}</span>
     </div>
   </div>`;
 
@@ -3889,11 +3929,11 @@ function renderDayPickerBody(alts, dayIdx) {
     html += `<div style="margin-bottom:8px">`;
     customWaypoints.forEach((w, i) => {
       const label = w.isPoi ? (w.poiName || `POI ${i+1}`) : `W${i+1}`;
-      const icon  = w.isPoi ? '📍' : '📌';
+      const wpIcon = icon(w.isPoi ? 'mapPinned' : 'pin', 12);
       html += `<div style="display:flex;align-items:center;justify-content:space-between;
-          padding:4px 6px;margin-bottom:3px;background:rgba(255,255,255,0.05);
+          padding:4px 6px;margin-bottom:3px;background:var(--surface2);
           border-radius:6px;font-size:11px;color:var(--text)">
-        <span>${icon} ${escapeHtml(label)}</span>
+        <span>${wpIcon} ${escapeHtml(label)}</span>
         <button onclick="removeCustomWaypointByIdx(${i})"
           style="background:none;border:none;color:var(--text3);font-size:13px;
             cursor:pointer;padding:0 4px;line-height:1" title="Remove">✕</button>
@@ -4354,7 +4394,7 @@ function selectAlt(flavour) {
 }
 
 // ── POI overlays ──────────────────────────────────────────────────────────────
-const POI_COLORS = { water: '#3b82f6', shop: '#f59e0b', landmark: '#a855f7' };
+const POI_COLORS = { water: '#3f7f95', shop: '#b45309', landmark: '#0f766e' };
 
 const OVERPASS_POI_TAGS = {
   water: [
@@ -4488,7 +4528,7 @@ function showPoiMarkers(kind) {
     el.style.cssText = `width:22px;height:22px;border-radius:50%;background:${color};border:2px solid #fff;
       display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;
       box-shadow:0 2px 6px rgba(0,0,0,0.4)`;
-    el.textContent = kind === 'water' ? '💧' : kind === 'shop' ? '🛒' : '🏛';
+    el.innerHTML = icon(kind, 12, '#fff');
     el.title = poi.name;
     // Tap → show popup with name + "Add to route" button.
     // Long-press (right-click on desktop) → add directly as via without popup.
@@ -4518,7 +4558,7 @@ function showPoiPopup(poi, anchorEl) {
   nameDiv.style.cssText = 'font-weight:600;margin-bottom:6px;line-height:1.3';
   nameDiv.textContent = poi.name;
   const addBtn = document.createElement('button');
-  addBtn.style.cssText = 'width:100%;padding:5px 8px;background:var(--accent,#5a7256);color:#0a0a0a;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer';
+  addBtn.style.cssText = 'width:100%;padding:5px 8px;background:var(--accent);color:var(--on-accent);border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer';
   addBtn.textContent = '+ Add to route';
   addBtn.onclick = () => { hidePoiPopup(); addPoiAsVia(poi); };
   const dismissBtn = document.createElement('button');
@@ -4576,10 +4616,10 @@ async function addPoiAsVia(poi) {
   toast(`Adding ${poi.name} as waypoint…`, '');
   const coord = poi.coord;
   // Create a visible pin on the map (same style as custom waypoints but with
-  // a 📍 emoji so it's visually distinct from W1/W2 tap-waypoints).
+  // a pin icon so it's visually distinct from W1/W2 tap-waypoints).
   const el = document.createElement('div');
   el.className = 'custom-wp-pin';
-  el.textContent = '📍';
+  el.innerHTML = icon('mapPinned', 14, '#f5f1e8');
   el.title = `${poi.name} — long-press to remove`;
   el.oncontextmenu = (e) => { e.preventDefault(); removeCustomWaypoint(coord); };
   const m = new maplibregl.Marker({ element: el, draggable: false })
@@ -4606,7 +4646,7 @@ function toggleWaypointMode() {
   }
   const hint = document.getElementById('pick-hint');
   if (waypointMode) {
-    hint.textContent = '📍 Tap the map to add a waypoint';
+    hint.textContent = 'Tap the map to add a waypoint';
     hint.style.display = 'block';
   } else {
     hint.style.display = 'none';
@@ -5156,7 +5196,7 @@ function newTrip() {
   goToStep(1); updateGenBtn();
 }
 
-// ── Map style toggle (🏔 topo) ────────────────────────────────────────────────
+// ── Map style toggle (topo) ───────────────────────────────────────────────────
 let mapStyleMode = 'standard'; // 'standard' | 'topo'
 const TOPO_STYLE = {
   version: 8,
@@ -5182,7 +5222,7 @@ function toggleMapStyle() {
     mapStyleMode = 'topo';
     map.setStyle(TOPO_STYLE);
     btn.style.background = 'var(--accent)';
-    btn.style.color = '#0a0a0a';
+    btn.style.color = 'var(--on-accent)';
     // Re-add route sources/layers after style change
     map.once('styledata', () => {
       rebuildMapLayers();
@@ -5203,16 +5243,14 @@ function rebuildMapLayers() {
   for (let i = 0; i < 14; i++) {
     if (!map.getSource(`seg${i}`)) {
       map.addSource(`seg${i}`, { type: 'geojson', data: emptyGJ() });
-      map.addLayer({ id: `seg${i}`, type: 'line', source: `seg${i}`,
-        paint: { 'line-color': DAY_COLORS[i], 'line-width': 5, 'line-opacity': 0.9 },
-        layout: { 'line-cap': 'round', 'line-join': 'round' } });
+      addRouteLine(`seg${i}`, { 'line-color': DAY_COLORS[i], 'line-width': 5, 'line-opacity': 0.9 });
     }
   }
   // Re-add day alt sources
   for (const f of ['direct', 'paths', 'scenic']) {
     const id = `dayalt-${f}`;
     if (!map.getSource(id)) {
-      const col = f === 'direct' ? '#3b82f6' : f === 'paths' ? '#a3e635' : '#a855f7';
+      const col = FLAVOUR_COLORS[f] || FLAVOUR_COLORS.scenic;
       map.addSource(id, { type: 'geojson', data: emptyGJ() });
       map.addLayer({ id, type: 'line', source: id,
         paint: { 'line-color': col, 'line-width': 4, 'line-opacity': 0.85, 'line-dasharray': [2, 1.5] },
@@ -5222,9 +5260,7 @@ function rebuildMapLayers() {
   // Re-add custom route source
   if (!map.getSource('custom-route')) {
     map.addSource('custom-route', { type: 'geojson', data: emptyGJ() });
-    map.addLayer({ id: 'custom-route', type: 'line', source: 'custom-route',
-      paint: { 'line-color': '#f59e0b', 'line-width': 4, 'line-opacity': 0.95 },
-      layout: { 'line-cap': 'round', 'line-join': 'round' } });
+    addRouteLine('custom-route', { 'line-color': '#b45309', 'line-width': 4, 'line-opacity': 0.95 });
   }
   // Re-render any existing route data
   if (dayRoutes && dayRoutes.length > 0) {
@@ -5260,8 +5296,8 @@ let wpDayMarkers = []; // markers[][] — one array per day
 let wpPois = {}; // kind → [{coord, name, marker}]
 let wpPoiOn = { landmark: false, water: false, shop: false, camp: false };
 let wpPoiFetching = {};
-const WP_POI_COLORS = { landmark: '#a855f7', water: '#3b82f6', shop: '#f59e0b', camp: '#22c55e' };
-const WP_POI_EMOJIS = { landmark: '🏛', water: '💧', shop: '🛒', camp: '⛺' };
+const WP_POI_COLORS = { landmark: '#0f766e', water: '#3f7f95', shop: '#b45309', camp: '#6d28d9' };
+const WP_POI_ICONS = { landmark: 'landmark', water: 'water', shop: 'shop', camp: 'tent' };
 
 function renderWpDayTabs() {
   const n = parseInt(document.getElementById('day-count').value) || 3;
@@ -5287,7 +5323,7 @@ function renderWpDayTabs() {
   // Enable picking
   wpPickingActive = true;
   map.getCanvas().style.cursor = 'crosshair';
-  document.getElementById('pick-hint').textContent = `📍 Click map to add waypoints for Day ${wpActiveDayIdx + 1}`;
+  document.getElementById('pick-hint').textContent = `Click the map to add waypoints for Day ${wpActiveDayIdx + 1}`;
   document.getElementById('pick-hint').style.display = 'block';
 
   updateWpBuildBtn();
@@ -5304,7 +5340,7 @@ function renderWpDayList() {
   }
   el.innerHTML = wpts.map((c, i) => `
     <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--surface2);border-radius:6px;font-size:11px">
-      <span style="width:18px;height:18px;border-radius:50%;background:${DAY_COLORS[wpActiveDayIdx]};color:#0a0a0a;font-weight:900;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
+      <span style="width:18px;height:18px;border-radius:50%;background:${DAY_COLORS[wpActiveDayIdx]};color:#fff;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
       <span style="flex:1;color:var(--text2)">${c.latitude.toFixed(4)}, ${c.longitude.toFixed(4)}</span>
       <button onclick="removeWpWaypoint(${wpActiveDayIdx},${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0;line-height:1">✕</button>
     </div>
@@ -5318,7 +5354,7 @@ function addWpWaypoint(lat, lon) {
   const col = DAY_COLORS[dayIdx];
 
   const el = document.createElement('div');
-  el.style.cssText = `width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;background:${col};color:#0a0a0a;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer`;
+  el.style.cssText = `width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:${col};color:#fff;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:pointer`;
   el.textContent = idx + 1;
   el.title = 'Click to remove';
   el.onclick = () => removeWpWaypoint(dayIdx, wpDayWaypoints[dayIdx].indexOf(coord));
@@ -5378,7 +5414,7 @@ async function toggleWpPoi(kind) {
   if (!wpPois[kind]) {
     if (wpPoiFetching[kind]) return;
     wpPoiFetching[kind] = true;
-    chip.textContent = WP_POI_EMOJIS[kind] + ' …';
+    chip.innerHTML = icon(WP_POI_ICONS[kind], 13) + ' …';
     try {
       const origin = trip.start;
       if (!origin) { toast('Set a start point first', 'red'); wpPoiOn[kind] = false; return; }
@@ -5395,12 +5431,12 @@ async function toggleWpPoi(kind) {
 
   // Show markers
   const pois = wpPois[kind] || [];
-  chip.textContent = `${WP_POI_EMOJIS[kind]} ${pois.length}`;
+  chip.innerHTML = `${icon(WP_POI_ICONS[kind], 13)} ${pois.length}`;
   pois.forEach(p => {
     if (p.marker) { p.marker.addTo(map); return; }
     const el = document.createElement('div');
     el.style.cssText = `width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:${WP_POI_COLORS[kind]};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);cursor:pointer`;
-    el.textContent = WP_POI_EMOJIS[kind];
+    el.innerHTML = icon(WP_POI_ICONS[kind], 14, '#fff');
     el.title = p.name || kind;
     el.onclick = (e) => { e.stopPropagation(); addWpWaypoint(p.coord.latitude, p.coord.longitude); };
     p.marker = new maplibregl.Marker({ element: el }).setLngLat([p.coord.longitude, p.coord.latitude]).addTo(map);
@@ -5531,7 +5567,7 @@ function addCrWaypoint(lat, lon) {
   const idx = crWaypoints.length;
   const isFirst = idx === 0;
   const el = document.createElement('div');
-  el.style.cssText = `width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:grab;background:${isFirst ? '#a3e635' : '#f59e0b'};color:${isFirst ? '#0a0a0a' : '#0a0a0a'}`;
+  el.style.cssText = `width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);cursor:grab;background:${isFirst ? '#2d4530' : '#b45309'};color:#fff`;
   el.textContent = isFirst ? 'S' : idx;
   const marker = new maplibregl.Marker({ element: el, draggable: true })
     .setLngLat([lon, lat])
@@ -5554,8 +5590,8 @@ function removeCrWaypoint(idx) {
   // Renumber remaining marker labels
   crWaypoints.forEach((w, i) => {
     w.marker.getElement().textContent = i === 0 ? 'S' : i;
-    w.marker.getElement().style.background = i === 0 ? '#a3e635' : '#f59e0b';
-    w.marker.getElement().style.color = '#0a0a0a';
+    w.marker.getElement().style.background = i === 0 ? '#2d4530' : '#b45309';
+    w.marker.getElement().style.color = '#fff';
   });
   renderCrWaypointList();
   updateCrRouteBtn();
@@ -5577,7 +5613,7 @@ function renderCrWaypointList() {
   }
   el.innerHTML = crWaypoints.map((w, i) => `
     <div style="display:flex;align-items:center;gap:6px;padding:4px 6px;background:var(--surface2);border-radius:6px;font-size:11px">
-      <span style="width:16px;height:16px;border-radius:50%;background:${i === 0 ? '#a3e635' : '#f59e0b'};color:#0a0a0a;font-weight:900;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i === 0 ? 'S' : i}</span>
+      <span style="width:16px;height:16px;border-radius:50%;background:${i === 0 ? '#2d4530' : '#b45309'};color:#fff;font-weight:700;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i === 0 ? 'S' : i}</span>
       <span style="flex:1;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${w.lat.toFixed(4)}, ${w.lon.toFixed(4)}</span>
       <button onclick="removeCrWaypoint(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:0;font-size:13px;line-height:1">✕</button>
     </div>
@@ -5634,9 +5670,7 @@ async function routeCustomWaypoints() {
 function drawCustomRoute(coords) {
   if (!map.getSource('custom-route')) {
     map.addSource('custom-route', { type: 'geojson', data: emptyGJ() });
-    map.addLayer({ id: 'custom-route', type: 'line', source: 'custom-route',
-      paint: { 'line-color': '#f59e0b', 'line-width': 4, 'line-opacity': 0.95 },
-      layout: { 'line-cap': 'round', 'line-join': 'round' } });
+    addRouteLine('custom-route', { 'line-color': '#b45309', 'line-width': 4, 'line-opacity': 0.95 });
   }
   map.getSource('custom-route').setData({
     type: 'FeatureCollection',

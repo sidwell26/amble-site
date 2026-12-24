@@ -12,6 +12,11 @@
    magazine than to a SaaS pitch deck.
    ─────────────────────────────────────────────────────────────────── */
 
+/* Newsreader (SIL OFL, fonts/Newsreader-OFL.txt): the app's heading face,
+   served from amble.fit rather than a font CDN. */
+@font-face { font-family: "Newsreader"; font-weight: 600; font-display: swap; src: url("/fonts/Newsreader-SemiBold.woff") format("woff"); }
+@font-face { font-family: "Newsreader"; font-weight: 700; font-display: swap; src: url("/fonts/Newsreader-Bold.woff") format("woff"); }
+
 :root {
   /* Palette — warm sage-and-cream */
   --bg-page: #fafaf7;          /* off-white page background */
@@ -40,9 +45,8 @@
 
   /* Type scale */
   --font-body: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-  --font-display: "Iowan Old Style", "Palatino", Georgia, serif;
-  /* Iowan/Palatino fall back gracefully; system serif on most platforms looks
-     intentional and editorial, separates Amble from the Inter-monoculture. */
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino", Georgia, serif;
+  /* Newsreader matches the app; Iowan/Palatino/Georgia are the fallbacks. */
 }
 
 * { box-sizing: border-box; }
