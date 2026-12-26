@@ -16,6 +16,7 @@
   <meta name="twitter:image" content="https://amble.fit/og-image.png">
   <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <!-- Served from amble.fit (vendor/): MapLibre GL JS 4.7.1, supabase-js 2.121.0. -->
   <link href="/vendor/maplibre-gl.css" rel="stylesheet">
   <script src="/vendor/maplibre-gl.js"></script>
@@ -40,9 +41,10 @@
     .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
     .topbar {
       display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 52px;
-      background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10;
+      background: var(--bg); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10;
     }
-    .topbar-brand { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--accent); text-decoration: none; }
+    .topbar-brand { display: flex; align-items: center; min-height: 44px; }
+    .topbar-brand img { display: block; width: 77px; height: 40px; }
     .topbar-title { font-size: 14px; font-weight: 600; color: var(--text2); flex: 1; margin: 0; }
     .topbar-auth { display: flex; align-items: center; gap: 8px; }
     .main { display: flex; flex: 1; overflow: hidden; }
@@ -66,7 +68,8 @@
       padding: 32px; width: 360px; max-width: 90vw; display: flex; flex-direction: column; gap: 14px;
       margin: auto;
     }
-    .auth-logo { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--accent); text-align: center; margin: 0; }
+    .auth-logo { margin: 0; display: flex; justify-content: center; }
+    .auth-logo img { display: block; width: 161px; height: 84px; }
     .auth-sub { font-size: 14px; color: var(--text2); text-align: center; line-height: 1.5; }
     .auth-err { font-size: 13px; color: var(--red); text-align: center; min-height: 18px; }
     /* Paywall card — shown instead of the planner for free-tier users */
@@ -433,7 +436,7 @@
 <div id="auth-panel">
   <div class="auth-card">
     <a class="auth-home" href="/"><span data-icon="back" data-size="16"></span> amble.fit</a>
-    <h1 class="auth-logo">Amble</h1>
+    <h1 class="auth-logo"><img src="/amble-wordmark.svg" alt="Amble" width="161" height="84"></h1>
     <p class="auth-title">Multi-day trip planner</p>
     <p class="auth-sub">Plan a walk over several days on a big screen, then walk it with the Amble app on your phone.</p>
     <ul class="auth-points">
@@ -492,7 +495,7 @@
 
 <div class="app" id="app" style="display:none">
   <header class="topbar">
-    <a href="/" class="topbar-brand">Amble</a>
+    <a href="/" class="topbar-brand"><img src="/amble-wordmark.svg" alt="Amble" width="77" height="40"></a>
     <h1 class="topbar-title">Multi-day trip planner</h1>
     <div class="topbar-auth">
       <span id="trial-chip" class="trial-chip" style="display:none"></span>

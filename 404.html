@@ -10,6 +10,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f5f1e8">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link href="/vendor/maplibre-gl.css" rel="stylesheet">
   <script src="/vendor/maplibre-gl.js" defer></script>
   <style>
@@ -27,7 +28,8 @@
     body { font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.5; }
     .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
     .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-    .brand { font-family: var(--font-display); font-weight: 700; font-size: 26px; color: var(--accent); text-decoration: none; }
+    .brand { display: flex; align-items: center; min-height: 44px; }
+    .brand img { display: block; width: 107px; height: 56px; }
     .eyebrow { font-size: 14px; font-weight: 600; color: var(--text2); }
     h1 { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.15; margin: 4px 0 12px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: 0 2px 12px rgba(31,51,34,0.08); }
@@ -59,7 +61,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="brand" href="/">Amble</a>
+    <a class="brand" href="/"><img src="/amble-wordmark.svg" alt="Amble" width="107" height="56"></a>
   </div>
 
   <!-- Shared route -->
