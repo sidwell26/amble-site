@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fit.amble.app",
+      "sha256_cert_fingerprints": [
+        "5E:DD:85:12:48:B9:10:2F:EA:C7:C8:B2:55:10:EA:2E:9F:DB:61:E9:65:8F:05:9A:16:44:24:84:5F:D7:B6:14"
+      ]
+    }
+  }
+]
