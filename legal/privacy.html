@@ -37,7 +37,7 @@
   <div class="doc-container">
 
     <h1>Privacy Policy</h1>
-    <p class="meta">Last updated: 24 October 2026</p>
+    <p class="meta">Last updated: 27 December 2026</p>
 
     <p>This policy describes what Amble does with your data. It's written in plain language because that's how privacy policies should be written. If anything here is unclear, email <a href="mailto:privacy@amble.fit">privacy@amble.fit</a> and we'll fix it.</p>
 
@@ -110,8 +110,11 @@
       <li>Store a stable device identifier alongside your push token to handle token rotation on reinstall. This identifier is not used for tracking or advertising.</li>
     </ul>
     <p>The cloud copy is encrypted in transit (HTTPS) and at rest (Supabase encrypts its disks).</p>
-    <p><strong>Share links (Amble Pro):</strong> if you create a link to share a route, that route is stored on our server so the link works. Anyone you give the link to can open it, and it shows the whole route, including where it starts, which may be near your home. Links can't be listed or searched; they only open for someone who has one. They are removed when you delete your account, or sooner if you email us.</p>
     <p><strong>How long we keep it:</strong> your cloud copy is kept for as long as you have an account, so you can restore it on a new phone. Your push token is removed when you sign out. Purchase records are held by Apple, Google and RevenueCat under their own policies. You can delete your account at any time from the Profile tab, or by emailing us; that wipes everything we hold within 30 days. See <a href="delete-account.html">Delete your account</a> for the steps and exactly what is removed.</p>
+
+    <h3>Walks you share as a link</h3>
+    <p>If you send a walk as a link, that route is stored in our Supabase database so the link works. You don't need an account to do this. Anyone you give the link to can open it, and it shows the whole route, including where it starts, which may be near your home. Links can't be listed or searched; they only open for someone who has one.</p>
+    <p>A link made while you're signed in is tied to your account and removed when you delete it. A link made without an account isn't tied to an account or a device ID, so we can't look it up by who made it: email us the link and we'll remove it. Either way, email us any time and we'll remove a link sooner.</p>
 
     <h3>Apple Health and Google Health Connect</h3>
     <p>If you grant permission, Amble can:</p>
@@ -177,7 +180,7 @@
       <li><a href="https://brouter.de">BRouter</a> — routing fallback if our server is unavailable</li>
       <li><a href="https://openrouteservice.org/services/">OpenRouteService</a> — routing fallback</li>
       <li><a href="https://www.graphhopper.com/privacy/">GraphHopper</a> — routing fallback</li>
-      <li><a href="https://supabase.com/privacy">Supabase</a> — cloud backup (only when signed in)</li>
+      <li><a href="https://supabase.com/privacy">Supabase</a> — cloud backup (only when signed in), and walks you share as a link</li>
       <li><a href="https://www.apple.com/legal/privacy/data/en/health-app/">Apple HealthKit</a> — when you grant permission</li>
       <li><a href="https://www.komoot.com/privacy">Photon (Komoot)</a> — address search. Receives the text you type and, for nearby results, an approximate location.</li>
       <li><a href="https://github.com/Project-OSRM/osrm-backend">OSRM demo server</a> — estimated drive times to walk destinations. Receives the coordinates being compared. See the note below on “Between us”.</li>
